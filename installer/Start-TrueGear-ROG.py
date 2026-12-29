@@ -60,7 +60,7 @@ def main():
                           sha256=sha, size=package.stat().st_size)
         if not args.NoControllerHaptics:
             if env.get('XR_API_LAYER_PATH') or env.get('XR_ENABLE_API_LAYERS'):
-                raise ValueError('OpenXR settings already exist. Use Start-TrueGear-GameOnly.cmd.')
+                raise ValueError('OpenXR settings already exist. Use Start-TrueGear.cmd -NoControllerHaptics.')
             config = Path(env['APPDATA']) / 'BigWalkVRInstaller' / 'settings.json'
             if config.is_file():
                 game = json.loads(config.read_text(encoding='utf-8-sig')).get('Titanfall2Path')

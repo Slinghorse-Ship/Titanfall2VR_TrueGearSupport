@@ -208,7 +208,7 @@ bool Submit(const char* name, float gain, float angle, float height, bool server
     // change, killed callback and reset, or projectile and blast damage).
     Clock::time_point* last=nullptr;
     auto minimum=95ms;
-    if (key=="player_killed" || key=="falling_die") { last=&death; minimum=650ms; }
+    if (tg::deathCue(key)) { last=&death; minimum=650ms; }
     if (key=="titan_destroyed") { last=&titanLoss; minimum=650ms; }
     if (key=="player_dodge") { last=&dodge; minimum=140ms; }
     if (key=="timeshift_charge") { last=&windup; minimum=250ms; }

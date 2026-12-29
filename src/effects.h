@@ -12,8 +12,12 @@ constexpr int kChargeMax = 80;
 constexpr int kEffectMax = 90;
 constexpr int kFullStrength = 100;
 
+inline bool deathCue(const std::string& key) {
+    return key=="player_killed" || key=="falling_die";
+}
+
 inline bool fullStrength(const std::string& key) {
-    return key=="body_hit" || key=="player_killed" || key=="falling_die";
+    return key=="body_hit" || deathCue(key);
 }
 
 // Each timeline is one Player request, never a set of delayed worker jobs.
@@ -25,6 +29,24 @@ struct Track {
 using Pattern = std::vector<Track>;
 constexpr int kMaxTime = 200;
 constexpr int kMaxTracks = 3;
+constexpr int kVestRows = 5;
+
+// One bounded Player request. Activate the same physical row on both
+// panels together, then advance by one row without overlapping motors.
+inline Pattern deathWave(bool falling) {
+    Pattern pattern;
+    for (int step=0; step<kVestRows; ++step) {
+        const int row = falling ? step : kVestRows-1-step;
+        const int start = step*40;
+        const int strength = falling ? 60+10*step : kFullStrength-5*step;
+        Track t{start,start+40,strength,{}};
+        for (int base : {0,100})
+            for (int column=0; column<4; ++column)
+                t.motors.push_back(base+4*row+column);
+        pattern.push_back(t);
+    }
+    return pattern;
+}
 
 inline int peak(const Pattern& pattern) {
     int result = 0;
@@ -114,9 +136,7 @@ inline Pattern timeline(const std::string& key, float gain, float yaw, float hei
     // At latch-on, lift from lower to upper abdomen and the matching back rows.
     if (key=="zipline") return {{0,65,hi,{12,13,14,15,112,113,114,115}},
                                 {90,155,hi,{8,9,10,11,108,109,110,111}}};
-    if (key=="falling_die") return {{0,55,lo,{0,3,100,103}}, {55,110,mid,{8,11,108,111}},
-                                    {110,190,hi,{16,19,116,119}}};
-    if (key=="player_killed") return {{0,80,hi,{5,6,9,10,105,106}}, {130,195,lo,{5,9}}};
+    if (deathCue(key)) return deathWave(key=="falling_die");
     if (key=="grenade_take") return {{0,50,mid,{13,14}}, {55,115,hi,{9,10}}};
     if (key=="grenade_store") return {{0,55,mid,{9,10}}, {65,125,hi,{13,14}}};
     if (key=="grenade_throw") return {{0,50,mid,{104,107}}, {50,110,hi,{0,3}}};
@@ -188,7 +208,8 @@ inline std::string base64(const std::string& data) {
 
 inline std::string message(const Pattern& pattern, const std::string& event) {
     if (event.empty() || event.size()>48 || event.find_first_not_of("abcdefghijklmnopqrstuvwxyz_0123456789") != std::string::npos) return {};
-    if (pattern.empty() || pattern.size()>kMaxTracks || pattern.front().start!=0) return {};
+    if (pattern.empty() || pattern.front().start!=0) return {};
+    if (pattern.size()>kMaxTracks && (!deathCue(event) || pattern.size()!=kVestRows)) return {};
     const int ceiling = fullStrength(event) ? kFullStrength : kEffectMax;
     int previous = 0;
     std::string tracks;
@@ -212,7 +233,7 @@ inline std::string message(const Pattern& pattern, const std::string& event) {
     }
     // For each recipe, first motor encodes sector and row. Peak and total
     // time determine all remaining variable values. Bump revision on edits.
-    std::string id = "TF2VR_" + event + "_v18_" + std::to_string(pattern.front().motors.front())
+    std::string id = "TF2VR_" + event + "_v19_" + std::to_string(pattern.front().motors.front())
         + "_" + std::to_string(peak(pattern)) + "_" + std::to_string(previous);
     auto body = R"({"name":")" + id + R"(","uuid":")" + id + R"(","keep":"False","priority":0,"tracks":[)" + tracks + "]}";
     return R"({"Method":"play_no_registered","Body":")" + base64(body) + "\"}";

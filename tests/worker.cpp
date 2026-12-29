@@ -64,6 +64,15 @@ int main(int argc, char** argv) {
     assert(tg::message({{0,100,13,{0}}},"impact").empty());
     assert(tg::message({{0,100,100,{0}}},"controller_l").empty());
     assert(tg::message({{0,100,100,{0}}},"impact").empty());
+    auto wave=tg::map("player_killed",1,1,0,0);
+    assert(wave.size()==5 && !tg::message(wave,"player_killed").empty());
+    for (auto key : {"body_hit","impact","controller_both","titan_destroyed"})
+        assert(tg::message(wave,key).empty());
+    auto over=wave;
+    over[0].motors.push_back(1);
+    assert(tg::message(over,"player_killed").empty());
+    wave.pop_back();
+    assert(tg::message(wave,"falling_die").empty());
     for (auto key : {"body_hit","player_killed","falling_die"}) {
         assert(!tg::message({{0,100,100,{0}}},key).empty());
         assert(tg::message({{0,100,101,{0}}},key).empty());

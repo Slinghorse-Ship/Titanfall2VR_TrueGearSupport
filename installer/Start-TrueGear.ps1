@@ -32,7 +32,7 @@ $list.titanfall2addons = @($list.titanfall2addons) + @([ordered]@{
     id=$id
     name='TrueGear Support'
     author='Slinghorse-Ship'
-    version='0.2.2'
+    version='0.2.3'
     repository='https://github.com/Slinghorse-Ship/Titanfall2VR_TrueGearSupport'
     url=([Uri]::new($package.FullName)).AbsoluteUri
     sha256=$hash
@@ -42,7 +42,7 @@ $path = Join-Path $PSScriptRoot 'truegear-manifest-v4.json'
 [IO.File]::WriteAllText($path, ($list | ConvertTo-Json -Depth 80), [Text.UTF8Encoding]::new($false))
 function Get-VerifiedControllerFolder([string]$GamePath) {
     if ($env:XR_API_LAYER_PATH -or $env:XR_ENABLE_API_LAYERS) {
-        throw 'OpenXR layer settings already exist. Use Start-TrueGear-GameOnly.cmd to keep them.'
+        throw 'OpenXR layer settings already exist. Use Start-TrueGear.cmd -NoControllerHaptics to keep them.'
     }
     if (!$GamePath -and $env:APPDATA) {
         $config = Join-Path $env:APPDATA 'BigWalkVRInstaller/settings.json'

@@ -23,6 +23,7 @@ For optional Quest controller feedback, open CircuitLord with `Start-TrueGear.cm
 - A growing rumble as you charge the Charge Rifle or Plasma Railgun.
 - Heavy Titan footsteps, shoulder rockets, shields and core abilities.
 - A pulse across your back when you jump, a thump when you land and hits from the direction of incoming fire.
+- A wave across all 40 vest motors, rising from waist to shoulders on death and sweeping downward on a fatal fall.
 
 [All 61 effects](PATTERNS.md) · Some effects are campaign-only.
 

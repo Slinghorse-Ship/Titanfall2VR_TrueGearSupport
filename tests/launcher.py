@@ -4,10 +4,11 @@ from pathlib import Path
 
 kit = Path('build/TrueGear').resolve()
 ps = kit/'Start-TrueGear.ps1'
-for suffix, switch in [('', ''), ('-Quest', '-ControllerHaptics'), ('-GameOnly', '-NoControllerHaptics')]:
-    cmd = (kit/f'Start-TrueGear{suffix}.cmd').read_text()
-    for script in ('Start-TrueGear.ps1', 'Start-TrueGear-ROG.py'):
-        assert cmd.split(script+'"')[1].splitlines()[0].strip() == switch
+cmd = (kit/'Start-TrueGear.cmd').read_text()
+assert 'set "MODE="' in cmd and 'set "MODE=-NoControllerHaptics"' in cmd
+assert '"-Report" goto :report' in cmd
+for script in ('Start-TrueGear.ps1', 'Start-TrueGear-ROG.py'):
+    assert cmd.split(script+'"')[1].splitlines()[0].strip() == '%MODE%'
 
 with tempfile.TemporaryDirectory(prefix='Test VR ') as tmp:
     work = Path(tmp)
@@ -62,7 +63,7 @@ pathlib.Path("child.tmp").rename("child.json")
         package=kit/'Titanfall2VR_truegear.zip'
         assert entries[1]['name']=='TrueGear Support'
         assert entries[1]["repository"]=="https://github.com/Slinghorse-Ship/Titanfall2VR_TrueGearSupport"
-        assert entries[1]['version']=='0.2.2' and entries[1]['url']==package.as_uri()
+        assert entries[1]['version']=='0.2.3' and entries[1]['url']==package.as_uri()
         assert entries[1]['sha256']==hashlib.sha256(package.read_bytes()).hexdigest()
         return path,layer,off
 

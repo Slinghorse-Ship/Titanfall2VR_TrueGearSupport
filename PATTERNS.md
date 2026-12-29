@@ -18,7 +18,7 @@ Left and right are from the wearer’s perspective. Motors 0–19 are on the fro
 | End wallrun | `end_wallrun` | 0–55 ms · 42 · 104 107 → 65–130 ms · 32 · 112 115 |
 | Enemy Titan footstep | `enemy_footstep` | 0–105 ms · 70 · 11 10 9 8 |
 | Explosion | `explosion` | 0–90 ms · 80 · 11 10 9 8 → 90–160 ms · 40 · 11 8 |
-| Fatal fall or quick reset | `falling_die` | 0–55 ms · 50 · 0 3 100 103 → 55–110 ms · 75 · 8 11 108 111 → 110–190 ms · 100 · 16 19 116 119 |
+| Fatal fall or quick reset | `falling_die` | 0–40 ms · 60 · 0 1 2 3 100 101 102 103 → 40–80 ms · 70 · 4 5 6 7 104 105 106 107 → 80–120 ms · 80 · 8 9 10 11 108 109 110 111 → 120–160 ms · 90 · 12 13 14 15 112 113 114 115 → 160–200 ms · 100 · 16 17 18 19 116 117 118 119 |
 | Stow grenade | `grenade_store` | 0–55 ms · 21 · 9 10 → 65–125 ms · 28 · 13 14 |
 | Grab grenade | `grenade_take` | 0–50 ms · 21 · 13 14 → 55–115 ms · 28 · 9 10 |
 | Throw grenade | `grenade_throw` | 0–50 ms · 34 · 104 107 → 50–110 ms · 45 · 0 3 |
@@ -29,7 +29,7 @@ Left and right are from the wearer’s perspective. Motors 0–19 are on the fro
 | Embark | `player_enter_titan` | 0–55 ms · 35 · 100 103 116 119 → 55–115 ms · 53 · 4 7 12 15 → 120–190 ms · 70 · 5 6 9 10 |
 | Disembark | `player_exit_titan` | 0–50 ms · 70 · 5 6 9 10 → 55–110 ms · 53 · 4 7 12 15 → 115–180 ms · 35 · 100 103 116 119 |
 | Jump or double jump | `player_jump` | 0–135 ms · 70 · 104 107 109 110 113 114 |
-| Pilot death | `player_killed` | 0–80 ms · 100 · 5 6 9 10 105 106 → 130–195 ms · 50 · 5 9 |
+| Pilot death | `player_killed` | 0–40 ms · 100 · 16 17 18 19 116 117 118 119 → 40–80 ms · 95 · 12 13 14 15 112 113 114 115 → 80–120 ms · 90 · 8 9 10 11 108 109 110 111 → 120–160 ms · 85 · 4 5 6 7 104 105 106 107 → 160–200 ms · 80 · 0 1 2 3 100 101 102 103 |
 | Land | `player_land` | 0–110 ms · 75 · 16 19 116 119 |
 | Mantle | `player_mantle` | 0–65 ms · 45 · 0 3 → 70–145 ms · 34 · 104 107 |
 | Spawn | `player_spawned` | 0–120 ms · 32 · 5 6 9 10 |

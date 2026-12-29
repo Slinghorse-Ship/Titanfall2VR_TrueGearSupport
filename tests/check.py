@@ -16,7 +16,8 @@ def decode(raw):
     assert envelope['Method']=='play_no_registered'
     body = json.loads(base64.b64decode(envelope['Body'],validate=True))
     assert body['keep']=='False' and body['name']==body['uuid']
-    assert 1 <= len(body['tracks']) <= 3
+    death = body['name'].startswith(('TF2VR_player_killed_', 'TF2VR_falling_die_'))
+    assert 1 <= len(body['tracks']) <= (5 if death else 3)
     previous = 0
     for track in body['tracks']:
         assert track['action_type']=='Shake' and track['intensity_mode']=='Const'
@@ -95,8 +96,21 @@ assert by_event['recoil_shotgun_l'][-1]['end_time']==125
 assert by_event['recoil_automatic_r'][-1]['end_time']==65
 assert by_event['charge_railgun'][-1]['end_time']==80
 assert by_event['heartbeat'][0]['index']==[5,9]
-assert [t['start_intensity'] for t in by_event['player_killed']]==[100,50]
-assert [t['start_intensity'] for t in by_event['falling_die']]==[50,75,100]
+for name,rows,levels in [('player_killed',[4,3,2,1,0],[100,95,90,85,80]),
+                         ('falling_die',[0,1,2,3,4],[60,70,80,90,100])]:
+    wave = by_event[name]
+    assert len(wave)==5 and [t['start_intensity'] for t in wave]==levels
+    seen = set()
+    for i,(track,row) in enumerate(zip(wave,rows)):
+        assert (track['start_time'],track['end_time'])==(40*i,40*(i+1))
+        front = set(range(row*4,row*4+4))
+        motors = set(track['index'])
+        assert motors == front | {100+m for m in front}
+        assert not seen.intersection(motors)
+        seen.update(motors)
+    assert seen == set(range(20))|set(range(100,120))
+assert len(by_event['body_hit'][0]['index'])==2
+print('Death and fall: opposite 200 ms waves, each of 40 motors exactly once')
 lower,upper = by_event['zipline']
 assert lower['end_time'] < upper['start_time']
 for track,row in ((lower,12),(upper,8)):

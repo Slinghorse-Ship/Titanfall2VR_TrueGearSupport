@@ -11,6 +11,8 @@ Install Python 3 and LLVM-MinGW for Windows x64, then run `sh build.sh`. The bui
 - **Direct install or official catalog** — use `build/TrueGear/Titanfall2VR_truegear.zip` as-is. Its top-level folders are `mods` and `plugins`. Extract into `TF2VR` for manual installs. To uninstall a manual copy, remove only `TF2VR/mods/Titanfall2VR_truegear` and `TF2VR/plugins/Titanfall2VR_truegear.dll`. For an installer-managed copy, use the same installer to update or uninstall.
 - **Local catalog** — unpack `build/TrueGear-ROG.zip` outside the game. Open `Start-TrueGear.cmd`, select **Titanfall 2 VR → Addons → TrueGear Support** and install. Close CircuitLord and open the same launcher again. The launcher checks the installed DLLs and enables optional controller forwarding. The stock launcher supports the game effects without this extra OpenXR layer. The v4 catalog alone cannot set the process environment for that layer.
 
+The local kit has one launcher. Double-click `Start-TrueGear.cmd` for normal use. Run `Start-TrueGear.cmd -NoControllerHaptics` for game events only or `Start-TrueGear.cmd -Report` to read the current session without opening CircuitLord.
+
 ## CircuitLord submission
 
 The catalog belongs to [CircuitLord](https://github.com/CircuitLord/CircuitLordVRModInstaller). Keep the addon ZIP separate from the launcher kit. Use the exact release asset to prepare a patch against a fresh copy of the official `manifest-v4.json`.
@@ -51,7 +53,7 @@ The report highlights events within 200 ms of controller feedback. Timing alone 
 
 ## Timing
 
-The adapter sends up to three Shake tracks per message to `ws://127.0.0.1:18233/v1/tact/`. A pattern lasts at most 200 ms. The queue holds 32 game events and discards requests older than 100 ms. A reset clears pending requests. Pulses already sent can finish.
+Death and fatal falls use five consecutive 40 ms Shake tracks, one per row with four front and four back motors. Other effects use up to three tracks. Each effect is sent in one message to `ws://127.0.0.1:18233/v1/tact/`. A pattern lasts at most 200 ms. The queue holds 32 game events and discards requests older than 100 ms. A reset clears pending requests. Pulses already sent can finish.
 
 The OpenXR layer combines hands for 30 ms. A named effect takes priority and suppresses controller feedback for at least 95 ms. Forwarded controller pulses have a 180 ms cooldown. Menu vibrations can also reach the vest.
 
