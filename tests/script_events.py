@@ -5,6 +5,10 @@ root = pathlib.Path('mod/mod/scripts/vscripts')
 # Stock Squirrel has no Respawn type checker. Check the original declarations
 # before translating them, especially where a dynamic value reached TG_Kick.
 client = (root/'tf2vr_signals.nut').read_text()
+# GetDodgePower already returns float. Respawn rejects redundant casts at
+# compile time. Exercise the exact getter expression in the simulator.
+assert re.search(r'\bfloat\s+power\s*=\s*p\.GetDodgePower\(\s*\)\s*$', client, re.M), \
+    'Read GetDodgePower directly without a redundant float cast'
 for helper, args, declarations in [
     ('TG_Death', ('entity pilot', 'bool online', 'float now'), ('float age',)),
     ('TG_CampaignFrame', ('entity p',), ('entity pet', 'entity soul', 'float power', 'float fraction', 'int clip')),
@@ -31,7 +35,6 @@ def state_table(m):
         fields.append(name+' = '+(value[-1] if value else 'null'))
     return '::'+m[2]+' <- {'+', '.join(fields)+'}'
 src = re.sub(r'struct\s*\{([^{}]+)\}\s*(tgClient|tgServer)', state_table, src)
-src = src.replace('float( p.GetDodgePower() )','p.GetDodgePower().tofloat()')
 src = re.sub(r'#else.*?#endif', '', src, flags=re.S)
 src = re.sub(r'^(?:untyped|global function .*|#.*)$','',src,flags=re.M)
 src = re.sub(r'\b(?:void|string|float|entity) function ', 'function ', src)

@@ -378,7 +378,7 @@ void function TG_CampaignFrame( var s, entity p )
         // Dash consumes a discrete chunk. A regeneration tick, initial
         // sample or change of Titan must not produce a dodge.
         entity soul = p.GetTitanSoul()
-        float power = float( p.GetDodgePower() )
+        float power = p.GetDodgePower()
         if ( IsValid( soul ) && "dashSoul" in s && soul == s.dashSoul && s.power - power >= 10.0 )
             TG_Cue( "player_dodge" )
         s.dashSoul <- soul
