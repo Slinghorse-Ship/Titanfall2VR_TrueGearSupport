@@ -129,7 +129,8 @@ void function TG_Inventory( var s, string side, float now )
         TG_Cue( "grenade_take" )
     if ( TG_Rising( s, "throw_ticket", GetConVarInt( "tf2vr_projectile_ticket" ) ) )
         TG_Cue( "grenade_throw" )
-    if ( TG_Rising( s, "release", GetConVarInt( "tf2vr_reload_magazine_out" ) ) )
+    s.magRemoved <- TG_Rising( s, "release", GetConVarInt( "tf2vr_reload_magazine_out" ) )
+    if ( s.magRemoved )
         TG_Cue( "reload_magazine_out_" + side )
     TG_Rising( s, "ejections", GetConVarInt( "tf2vr_reload_ejections" ) )
     if ( TG_Rising( s, "rack", GetConVarInt( "tf2vr_reload_rounds" ) ) )
@@ -182,6 +183,13 @@ void function TG_Weapon( var s, entity p, entity weapon, string side, float now 
     if ( spent != 0 )
         TG_Log( "ammo " + id + " spent=" + spent )
     if ( id.find( "mp_titancore_" ) == 0 || id.find( "mp_titanability_" ) == 0 )
+        return
+    // An active offhand can also be reported as the current weapon.
+    if ( titan && (id == "mp_titanweapon_flightcore_rockets" || ("abilityActive" in s && s.abilityActive == weapon)) )
+        return
+    // Removing a magazine can zero its clip. A new attack gate still
+    // counts as a shot even when both signals arrive on the same frame.
+    if ( !titan && "magRemoved" in s && s.magRemoved && ammo == 0 && !advanced )
         return
     if ( !titan && id.find( "mp_weapon_" ) != 0 )
         return
@@ -250,6 +258,7 @@ void function TG_Titan( var s, entity p, entity active, float now )
     local striking = p.PlayerMelee_IsAttackActive()
     if ( TG_Changed( s, "melee", striking ) && striking )
         TG_Cue( "titan_melee" )
+    s.abilityActive <- null
     entity center = p.GetOffhandWeapon( OFFHAND_TITAN_CENTER )
     foreach ( entity offhand in p.GetOffhandWeapons() )
     {
@@ -260,6 +269,8 @@ void function TG_Titan( var s, entity p, entity active, float now )
         local next = offhand.GetNextAttackAllowedTime()
         local selected = offhand == active
         string cue = TG_Ability( id, offhand == center )
+        if ( selected && cue != "" )
+            s.abilityActive = offhand
         if ( !(id in s) || s[id].weapon != offhand )
         {
             s[id] <- {weapon=offhand, ammo=clip, gate=next, selected=selected}
@@ -364,11 +375,6 @@ function TG_Vitals( s, p, now )
 // Only use observations of this local player in a continuous live view.
 void function TG_Death( var state, entity pilot, bool online, float now )
 {
-    if ( online )
-    {
-        TG_Cue( "player_killed" )
-        return
-    }
     if ( now < state.last || now - state.last > 0.5 )
     {
         TG_Log( "death_skipped stale_frame" )
@@ -377,6 +383,11 @@ void function TG_Death( var state, entity pilot, bool online, float now )
     if ( state.titan && pilot.IsTitan() && pilot.GetHealth() <= 0 )
     {
         TG_Cue( "titan_destroyed" )
+        return
+    }
+    if ( online )
+    {
+        TG_Cue( "player_killed" )
         return
     }
     float age = now - tgClient.damageAt
@@ -482,30 +493,44 @@ void function TG_WatchTitan( entity npc )
 void function TG_Nearby( entity npc )
 {
     local gait = {}
-    local falling = 0.0
+    local falling = -1.0
+    local lastFrame = -1.0
+    entity viewer = null
     while ( IsValid( npc ) )
     {
         WaitFrame()
         if ( !IsValid( npc ) || !IsAlive( npc ) )
-            continue
+            return
         entity p = TG_Local()
+        float now = Time()
         if ( p == null || !IsAlive( p ) )
+        {
+            viewer = null
             continue
+        }
+        if ( viewer != p || now < lastFrame || now - lastFrame > 0.5 )
+        {
+            falling = -1.0
+            gait = {}
+            viewer = p
+        }
+        lastFrame = now
         vector origin = npc.GetOrigin()
         float distance = Distance( origin, p.GetOrigin() )
-        float now = Time()
         local v = npc.GetVelocity()
-        if ( v.z < -620.0 )
-        {
-            if ( falling == 0.0 )
-                falling = now
-        }
-        else if ( falling != 0.0 && v.z > -100.0 )
+        // Slowing down in the air is not a landing. Require ground contact
+        // after a continuous descent and rebase the stride on touchdown.
+        if ( npc.IsOnGround() && falling >= 0.0 )
         {
             if ( now - falling > 0.12 && distance < 3600.0 )
                 TG_Play( "titanfall", 1.0 - distance/4500.0, TG_Direction( p, origin ), -0.5 )
-            falling = 0.0
+            falling = -1.0
+            gait = {}
         }
+        else if ( v.z > 0.0 )
+            falling = -1.0
+        else if ( !npc.IsOnGround() && v.z < -620.0 && falling < 0.0 )
+            falling = now
         if ( npc.GetTeam() != p.GetTeam() && distance < 1800.0 && TG_Stride( gait, npc, v, now ) )
         {
             TG_Log( "enemy_step range=" + distance )

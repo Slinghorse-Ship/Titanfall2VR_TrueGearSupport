@@ -36,7 +36,7 @@ with zipfile.ZipFile(package) as z:
     assert b'TG_Play' in plugin and b'TG_Log' in plugin
     for old in [b'BH_Play',b'PT_Kick',b'ProTube',b'bhaptics']:
         assert old.lower() not in plugin.lower()
-    assert b'_v20_' in plugin and b'0.2.4' in plugin
+    assert b'_v20_' in plugin and b'0.2.5' in plugin
     assert b'CreateInterface' in plugin and b'xrNegotiateLoaderApiLayerInterface' not in plugin
     assert b'xrNegotiateLoaderApiLayerInterface' in bridge and b'TF2VR_BindHapticsV1' in bridge
     for forbidden in (b'CreateInterface', b'winhttp.dll', b'play_no_registered', b'Northstar.dll'):
@@ -46,7 +46,7 @@ with zipfile.ZipFile(package) as z:
     assert set(z.namelist())=={dll,mod+'mod.json',mod+'Northstar-LICENSE.txt',xr,relay} | {
         mod+'mod/scripts/vscripts/'+s['Path'] for s in meta['Scripts']}
 with zipfile.ZipFile(kit.parent/'TrueGear-Support.zip') as outer:
-    docs = {'DANKE.md','PATTERNS.md','Northstar-LICENSE.txt','README.md'}
+    docs = {'CREDITS.md','PATTERNS.md','Northstar-LICENSE.txt','README.md'}
     checksum = package.name+'.sha256'
     files = docs | {'Start-TrueGear.ps1', package.name, checksum}
     assert outer.testzip() is None

@@ -43,19 +43,19 @@ def summarize(lines):
             controls[row[1]]+=1
         elif row[0] in ('xr_bound','vm_bind_failed','trace_overflow','disconnect','stop'):
             probes[' '.join(row[:2])]+=1
-    print(f'Spielereignisse {sum(observed.values())}, unterschiedliche Muster {len(observed)} von {total}')
-    print(f'Gesendet {sum(sent.values())} inkl. Controller, maximale Wartezeit {waiting} ms, Sendezeit {sending} ms')
-    for label, counter in [('Eingang',observed),('Quest',controls),('Gesendet',sent),
-                           ('Verworfen',dropped),('Diagnose',probes),('Ohne eigenes Muster',unmapped)]:
+    print(f'Game events {sum(observed.values())}, distinct effects {len(observed)} of {total}')
+    print(f'Sent {sum(sent.values())} including controllers, maximum queue time {waiting} ms, send time {sending} ms')
+    for label, counter in [('Incoming',observed),('Quest',controls),('Sent',sent),
+                           ('Dropped',dropped),('Diagnostics',probes),('Unmapped',unmapped)]:
         print(label)
         for key,n in counter.most_common():
             print(f'  {n:6}  {key}')
     if samples:
-        print('Letzte Controller-Muster mit zeitnahen Hinweisen (±200 ms, kein Ursachennachweis)')
+        print('Recent controller effects and nearby events (±200 ms, correlation only)')
         for stamp,key in samples[-12:]:
             nearby = sorted({hint for at,hint in hints if abs(stamp-at)<=200})
-            print(f'  {stamp/1000:8.3f} s  {key}  {", ".join(nearby) or "ohne Hinweis"}')
-    print('Gesendet bestätigt die lokale Übertragung. Die Weste liefert hier keine Rückmeldung.')
+            print(f'  {stamp/1000:8.3f} s  {key}  {", ".join(nearby) or "no nearby event"}')
+    print('Sent indicates local transmission. The vest does not confirm playback.')
 
 
 if __name__ == '__main__':
@@ -64,6 +64,6 @@ if __name__ == '__main__':
     parser.add_argument('path',nargs='?',type=Path,default=default)
     path=parser.parse_args().path
     if not path.is_file():
-        parser.error(f'Kein Protokoll unter {path}')
+        parser.error(f'No log at {path}')
     with path.open(encoding='utf-8',errors='replace') as trace:
         summarize(trace)

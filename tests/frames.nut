@@ -10,6 +10,9 @@
 ::IN_ATTACK <- 1
 ::ePlayerMovementEvents <- {JUMP=1,DOUBLE_JUMP=2,DODGE=3,TOUCH_GROUND=4}
 ::history <- []
+::measure <- false
+::moves <- {}
+::rangeToPilot <- 100.0
 ::notes <- []
 ::clock <- 0.0
 ::steps <- []
@@ -24,9 +27,10 @@
 function TG_Play(key,level,yaw,row) {
     assert(level>0 && level<=1)
     history.append(key)
+    if (measure) print("cue "+key+" "+level+" "+yaw+" "+row+"\n")
 }
 function TG_Log(note) { notes.append(note) }
-function IsValid(obj) { return obj!=null }
+function IsValid(obj) { return obj!=null && (!("gone" in obj) || !obj.gone) }
 function IsAlive(obj) { return obj.alive }
 function GetLocalViewPlayer() { return viewTarget==null ? pilot : viewTarget }
 function GetLocalClientPlayer() { return pilot }
@@ -43,11 +47,11 @@ function MockFrame() {
     f()
     return true
 }
-function AddPlayerMovementEventCallback(p,id,f) {}
+function AddPlayerMovementEventCallback(p,id,f) { moves[id]<-f }
 function TF2VR_WeaponHand() {return hand}
 function GetConVarInt(k) {return k in vars ? vars[k] : 0}
 function VectorToAngles(v) {return {y=90}}
-function Distance(a,b) {return 100.0}
+function Distance(a,b) {return rangeToPilot}
 function DamageInfo_GetDamageSourceIdentifier(info) {return info}
 function IsCoreChargeAvailable(p,soul) {return soul.ready}
 function SoulTitanCore_GetExpireTime(soul) {return soul.expires}
@@ -194,7 +198,7 @@ assert(notes.find("ability unmapped mapped=")!=null)
 ::npc <- Pilot()
 npc.team=2
 npc.vel=Vec(240)
-steps=[function(){},function(){npc.cycle=0.6},function(){npc.vel=Vec(0,0,-800)},function(){},function(){npc.vel=Vec()}]
+steps=[function(){},function(){npc.cycle=0.6},function(){npc.ground=false;npc.vel=Vec(0,0,-800)},function(){},function(){npc.ground=true;npc.vel=Vec()}]
 TG_Nearby(npc)
 foreach(side in ["l","r"]) {
     local state={}

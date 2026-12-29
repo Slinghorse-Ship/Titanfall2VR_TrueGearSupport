@@ -2,10 +2,16 @@
 #include "effects.h"
 #include "player.h"
 #include <cassert>
+#include <cstring>
+#include <atomic>
 using namespace std::chrono_literals;
 namespace logging {
 void Warn(const char*,...) {}
-void Info(const char*,...) {}
+std::atomic<int> full{}, stale{};
+void Info(const char* fmt,...) {
+    if (std::strstr(fmt,"queue_full")) ++full;
+    if (std::strstr(fmt,"stale_or_cancelled")) ++stale;
+}
 }
 template<class F> void until(F ready) {
     for (int i=0;i<3000 && !ready();++i) std::this_thread::sleep_for(1ms);
@@ -13,6 +19,39 @@ template<class F> void until(F ready) {
 }
 int main(int argc, char** argv) {
     using namespace feedback;
+    if (argc==2 && std::string(argv[1])=="--observations") {
+        available=true;
+        StartPlayer();
+        until(Online);
+        std::string name;
+        float gain,yaw,row;
+        int count=0;
+        while (std::cin >> name >> gain >> yaw >> row) {
+            ClearPending(); // Distinct test cases, never replay an old queue.
+            assert(Submit(name.c_str(),gain,yaw,row));
+            ++count;
+            until([&]{return sends==count;});
+        }
+        assert(count && std::cin.eof() && ClosePlayer());
+        return 0;
+    }
+    if (argc==2 && std::string(argv[1])=="--overload") {
+        available=true;
+        StartPlayer();
+        until(Online);
+        blocked=true;
+        assert(Submit("player_land"));
+        until([]{return sends==1;});
+        for (int i=0;i<50;++i) assert(Submit("heartbeat"));
+        assert(logging::full==18);
+        std::this_thread::sleep_for(155ms);
+        blocked=false;
+        until([]{return logging::stale==32;});
+        assert(sends==1 && Submit("player_slide"));
+        until([]{return sends==2;});
+        assert(ClosePlayer());
+        return 0;
+    }
     if (argc==2 && std::string(argv[1])=="--burst") {
         available=true;
         StartPlayer();

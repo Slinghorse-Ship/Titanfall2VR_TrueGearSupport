@@ -56,6 +56,22 @@ with tempfile.TemporaryDirectory() as work:
                 print(line,path.read_text().splitlines()[int(line)-1])
             raise SystemExit(1)
         print('OK',scenario)
+coverage = pathlib.Path('tests/coverage.nut').read_text()
+rows = []
+with tempfile.TemporaryDirectory() as work:
+    path=pathlib.Path(work)/'coverage.nut'
+    for mode in ('map','checkpoint','multiplayer'):
+        path.write_text(src+'\n'+setup+f'\n::mode <- "{mode}"\n'+coverage)
+        result=subprocess.run([sys.argv[1],str(path)],capture_output=True,text=True,timeout=10)
+        if result.returncode or 'verified '+mode not in result.stdout:
+            print(mode,result.stdout[-450:],result.stderr[-450:])
+            for line in re.findall(r'line\s*\[?(\d+)',result.stderr,re.I):
+                print(line,path.read_text().splitlines()[int(line)-1])
+            raise SystemExit(1)
+        hits = [line[4:] for line in result.stdout.splitlines() if line.startswith('cue ')]
+        rows.extend(mode+' '+hit for hit in hits)
+        print(mode, len(set(hit.split()[0] for hit in hits)), 'distinct game cues')
+pathlib.Path('build/observations.txt').write_text('\n'.join(rows)+'\n')
 src += '\n'+frames
 with tempfile.TemporaryDirectory() as work:
     path=pathlib.Path(work)/'sim.nut'

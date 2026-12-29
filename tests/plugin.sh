@@ -5,7 +5,7 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 LOCALAPPDATA="$work" TRUEGEAR_TRACE=1 ./build/plugin-test > "$work/data"
 python3 report.py "$work/TF2VR-TrueGear/Logs/previous.log" > "$work/readout"
-grep -q 'Gesendet 3 inkl.' "$work/readout"
+grep -q 'Sent 3 including' "$work/readout"
 grep -q '1  unknown' "$work/readout"
 grep -q '2  player_jump' "$work/readout"
 echo 'Plugin, VM lifetime, death/reset deduplication, logging, opt-out, rotation and report OK'

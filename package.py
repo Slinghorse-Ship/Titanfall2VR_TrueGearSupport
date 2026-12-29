@@ -29,7 +29,7 @@ script.write_bytes((launcher/script.name).read_bytes())
 cmd = (launcher/'Start-TrueGear.cmd').read_bytes().replace(b'\r\n', b'\n')
 with zipfile.ZipFile(kit.parent/'TrueGear-Support.zip','w',zipfile.ZIP_DEFLATED) as z:
     z.writestr('Start-TrueGear.cmd', cmd.replace(b'\n', b'\r\n'))
-    for f in [package, digest, script, root/'README.md', root/'DANKE.md',
+    for f in [package, digest, script, root/'README.md', root/'CREDITS.md',
               root/'PATTERNS.md', root/'Northstar-LICENSE.txt']:
         z.write(f, 'TrueGear/'+f.name)
 print(package, digest.read_text().strip())

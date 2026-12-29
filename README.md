@@ -1,22 +1,29 @@
 # TrueGear Support
 
-TrueGear vest support for [CircuitLord’s Titanfall 2 VR mod](https://github.com/CircuitLord/CircuitLordVRModInstaller).
+TrueGear vest support for [CircuitLord’s Titanfall 2 VR mod](https://github.com/CircuitLord/CircuitLordVRModInstaller) with 62 game effects and optional **Quest controller feedback**.
 
 ## Requirements
 
 - Titanfall 2 VR installed through CircuitLord on Windows 64-bit.
 - [TrueGear Player](https://truegear.cn/) installed and running, with your TrueGear devices connected.
-- [PowerShell 7](https://aka.ms/powershell) or Windows PowerShell with permission to run local scripts.
 
 Vibration only.
 
 ## Installation
 
-1. Close the game and CircuitLord. Extract **TrueGear-Support.zip** outside the game folder.
+### Addon only
+
+Close the game and extract [Titanfall2VR_truegear.zip](https://github.com/Slinghorse-Ship/Titanfall2VR_TrueGearSupport/releases/download/v0.2.5/Titanfall2VR_truegear.zip) into your Titanfall 2 `TF2VR` folder. Merge the `mods` and `plugins` folders. Launch in VR through CircuitLord. The addon works without PowerShell.
+
+### Optional launcher for Quest controller feedback
+
+The official CircuitLord catalog does not yet include TrueGear Support. This launcher adds it locally and enables controller feedback. Only the launcher requires [PowerShell 7](https://aka.ms/powershell) or Windows PowerShell with permission to run local scripts.
+
+1. Close the game and CircuitLord. Extract [TrueGear-Support.zip](https://github.com/Slinghorse-Ship/Titanfall2VR_TrueGearSupport/releases/download/v0.2.5/TrueGear-Support.zip) outside the game folder.
 2. Run `Start-TrueGear.cmd` and select **Titanfall 2 VR → Addons → TrueGear Support → Install**.
 3. Close CircuitLord. Run `Start-TrueGear.cmd` again and select **Launch in VR**.
 
-Use this launcher each time you play for Quest controller feedback.
+Use this launcher each time you play to send Quest controller vibrations to your vest. Game effects take priority to avoid double pulses.
 
 ## What you’ll feel
 
@@ -34,4 +41,4 @@ Use this launcher each time you play for Quest controller feedback.
 
 Thanks to **floh-bhaptics** for the [original addon](https://github.com/floh-bhaptics/Titanfall2VR_bhaptics), **CircuitLord** for Titanfall 2 VR and **nicotrial** for the Titan footstep and rocket detection techniques.
 
-[Full credits and sources](DANKE.md)
+[Full credits and sources](CREDITS.md)

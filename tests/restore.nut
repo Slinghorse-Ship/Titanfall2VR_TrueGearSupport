@@ -62,12 +62,12 @@ assert(countCue("player_killed")==2 && countCue("falling_die")==0)
 history.clear()
 steps=[respawn,function(){::pilot=Pilot();die()},respawn,function(){clock-=1;die()}]
 TG_Monitor()
-assert(countCue("player_killed")== (multi?1:0))
+assert(countCue("player_killed")==0)
 
 // Ignore a load or large pause between the last living and first dead frame.
 steps=[respawn,function(){clock+=1;die()}]
 TG_Monitor()
-assert(countCue("player_killed")== (multi?2:0))
+assert(countCue("player_killed")==0)
 
 // No destruction on loss of contact or disembark. A continuous, confirmed
 // live-to-dead transition of the local Titan is required.
@@ -84,8 +84,8 @@ steps=[function(){pilot.titan=true;pilot.power=70.0},function(){pilot.power=85.0
        function(){pilot.power=50.0},blank,function(){pilot.power=49.9},die,blank]
 TG_Monitor()
 assert(countCue("player_dodge")== (multi?0:1))
-assert(countCue("titan_destroyed")== (multi?0:2))
-assert(countCue("player_killed")== (multi?1:0))
+assert(countCue("titan_destroyed")== (multi?1:2))
+assert(countCue("player_killed")==0)
 
 history.clear()
 steps=[function(){respawn();pilot.titan=false;pilot.gear=[Gun("other")]},

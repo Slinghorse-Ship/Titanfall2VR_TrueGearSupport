@@ -1,6 +1,6 @@
 # Packaging TrueGear Support
 
-This branch is a test build. The standard CircuitLord catalog does not include TrueGear. GitHub’s **Download ZIP** gives you the source code. If you already have the launcher kit, follow the [installation steps](README.md#installation).
+The current release is a preview. The standard CircuitLord catalog does not include TrueGear. GitHub’s **Download ZIP** gives you the source code. If you already have the launcher kit, follow the [installation steps](README.md#installation).
 
 ## Build on Linux
 
@@ -22,6 +22,8 @@ python3 installer/catalog_patch.py /path/to/manifest-v4.json build/TrueGear/Tita
 This only writes a proposed diff. Before submitting it, publish the reviewed ZIP as `Titanfall2VR_truegear.zip` on the matching `v<version>` release of this repository. Download that asset and rerun the command with the downloaded file. Only submit if the patches match and testing on the target hardware has passed. Use a fresh output filename for each run. The installer will list TrueGear by default once the maintainer accepts and ships the catalog entry.
 
 ## Tests
+
+The [coverage matrix](tests/COVERAGE.md) lists the simulated game action, play modes, front and back motor counts, timing and intended feel for every cue. Run the tests from the project root. The matrix stays outside both user packages.
 
 Use g++, the OpenXR loader, PowerShell 7 and [Squirrel 3.2](https://github.com/albertodemichelis/squirrel/tree/v3.2).
 
@@ -65,6 +67,6 @@ Northstar calls the server initializer on a [fresh map spawn](https://github.com
 - A slide starts when the local pilot enters `IsSliding()` and touches ground. The client logs `slide start` and `slide end` and sends one `player_slide` wave per slide. Loading mid-slide sets a baseline.
 - Jump and landing keep their existing movement detection. Only the server can confirm a grenade was stored or a scripted quick reset occurred without a fatal hit. The VR holster mask indicates available ammunition and cannot distinguish storage from cancellation.
 
-The worker merges matching reports from the two VMs. The first report wins, including a shared 650 ms window for death and fatal falls. VM teardown clears all windows. Multiplayer keeps its own death detection. The addon sends no commands to the game.
+The worker merges matching reports from the two VMs. The first report wins, including a shared 650 ms window for death and fatal falls. VM teardown clears all windows. Both modes reject stale death frames and check a piloted Titan loss before classifying pilot death. Only campaign mode can identify fatal falls. The addon sends no commands to the game.
 
-Footsteps, Titan landings, nearby explosions and timeline changes are estimates. Multiple shots in one frame may register as one.
+Enemy footsteps use NPC stride estimates. Titan landings require ground contact after a rapid descent in a continuous local view. Nearby explosions and timeline changes are estimates. Multiple shots in one frame may register as one.

@@ -82,6 +82,10 @@ for raw,key in zip(burst,['player_slide'] + ['recoil_automatic_r']*18):
     assert uid.startswith('TF2VR_'+key+'_') and tracks==by_event[key]
 print('Slide and all 18 automatic shots delivered with overlapping controller input')
 
+recovered = subprocess.check_output([str(pathlib.Path('build')/'test'),'--overload'],timeout=15).splitlines()
+assert [decode(raw)[1] for raw in recovered]==[by_event['player_land'],by_event['player_slide']]
+print('Blocked transport dropped 18 overflow and 32 stale events, then recovered')
+
 exact = collisions(by_event,True)
 shape = collisions(by_event,False)
 assert not exact and not shape, f'Collisions: exact={exact}, ignoring intensity={shape}'
