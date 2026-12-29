@@ -20,14 +20,15 @@ Use this launcher each time you play for Quest controller feedback.
 
 ## What you’ll feel
 
-- A sharp kick from shotguns and lighter taps from automatic weapons.
+- Recoil travels from your chest to your shoulder blade on the firing side. Automatic fire gives short taps and shotguns kick hardest.
 - Three distinct reload pulses as you remove the magazine, insert a new one and rack the weapon.
 - A growing rumble as you charge the Charge Rifle or Plasma Railgun.
 - Heavy Titan footsteps, shoulder rockets, shields and core abilities.
-- A pulse across your back when you jump, a thump when you land and hits from the direction of incoming fire.
+- A lift through your abdomen and back when you jump, a thump at your hips when you land and hits from the direction of incoming fire.
+- A sweep from your lower abdomen around both hips to your lower back as you start a slide.
 - A wave across all 40 vest motors, rising from waist to shoulders on death and sweeping downward on a fatal fall.
 
-[All 61 effects](PATTERNS.md) · Some effects are campaign-only.
+[All 62 effects](PATTERNS.md) · Some effects are campaign-only.
 
 ## Credits
 

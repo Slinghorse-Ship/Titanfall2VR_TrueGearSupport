@@ -62,6 +62,7 @@ Northstar calls the server initializer on a [fresh map spawn](https://github.com
 - The same local pilot goes from alive to dead. Only a fall damage record for that pilot within 200 ms selects the fatal fall pattern. A lost view, replay or stale frame resets the observation.
 - A piloted Titan dies at zero health, or the same companion Titan goes from alive to dead at zero health. Disembarking or losing sight of the Titan is insufficient.
 - The same Titan loses at least 10 units of dodge power in one frame. On time-shift maps the equipped time-shift device starts charging or spends a charge. These two signals need in-game validation.
+- A slide starts when the local pilot enters `IsSliding()` and touches ground. The client logs `slide start` and `slide end` and sends one `player_slide` wave per slide. Loading mid-slide sets a baseline.
 - Jump and landing keep their existing movement detection. Only the server can confirm a grenade was stored or a scripted quick reset occurred without a fatal hit. The VR holster mask indicates available ammunition and cannot distinguish storage from cancellation.
 
 The worker merges matching reports from the two VMs. The first report wins, including a shared 650 ms window for death and fatal falls. VM teardown clears all windows. Multiplayer keeps its own death detection. The addon sends no commands to the game.

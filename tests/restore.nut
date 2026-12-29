@@ -103,4 +103,80 @@ if (started) {
     bound.tf2vr_store_grenade(pilot,[])
     assert(countCue("grenade_store")==1)
 }
+// Every scenario uses the same local slide signal, independent of server callbacks.
+history.clear()
+notes.clear()
+function beginSlide() { pilot.sliding=true }
+function endSlide() { pilot.sliding=false }
+function airborne() { pilot.ground=false }
+function onGround() { pilot.ground=true }
+steps=[function(){::pilot=Pilot();pilot.crouched=true;pilot.vel=Vec(360)},
+       blank,blank,blank,beginSlide,blank,blank,airborne,onGround,blank,endSlide]
+TG_Monitor()
+assert(countCue("player_slide")==1)
+assert(notes.find("slide start")!=null && notes.find("slide end")!=null)
+
+// A landing can start a slide. A jump immediately afterwards must still fire.
+history.clear()
+steps=[function(){airborne();pilot.vel=Vec(230,0,-200)},beginSlide,
+       function(){onGround();pilot.vel=Vec(310)},blank,
+       function(){endSlide();airborne();pilot.vel=Vec(260,0,290)}]
+TG_Monitor()
+assert(countCue("player_slide")==1 && countCue("player_land")==1 && countCue("player_jump")==1)
+
+// Ignore a slide while loading, watching a replay or returning to a held
+// state after a reset. A new slide after a real release must still work.
+history.clear()
+steps=[function(){onGround();beginSlide()},blank,endSlide,
+       function(){replay=true;beginSlide()},function(){replay=false},blank,endSlide,
+       function(){clock+=1;beginSlide()},endSlide,function(){clock-=1;beginSlide()},
+       blank,endSlide,function(){::pilot=Pilot();beginSlide()},blank]
+TG_Monitor()
+assert(countCue("player_slide")==0)
+steps=[endSlide,beginSlide,blank,endSlide,beginSlide,blank,endSlide]
+TG_Monitor()
+assert(countCue("player_slide")==2)
+
+// No cue from crouching, short airborne taps, wallruns, ropes, ledges or Titans.
+history.clear()
+steps=[blank,function(){pilot.crouched=true},blank,function(){airborne();beginSlide()},
+       endSlide,onGround,function(){pilot.wall=true;beginSlide()},endSlide,
+       function(){pilot.wall=false;pilot.line=true;beginSlide()},endSlide,
+       function(){pilot.line=false;pilot.ledge=true;beginSlide()},endSlide,
+       function(){pilot.ledge=false;pilot.titan=true},beginSlide,blank,endSlide]
+TG_Monitor()
+assert(countCue("player_slide")==0)
+// Run the entire client monitor with either hand, including multiplayer
+// without any campaign callbacks. A view of another player must stay quiet.
+function startBurst() {
+    ::pilot=Pilot()
+    pilot.gun=Gun("mp_weapon_r97")
+    pilot.gun.ammo=18
+}
+function fireRound() { pilot.sliding=true; pilot.gun.ammo-- }
+frameInterval=1.0/18.0
+foreach (weaponHand in [0,1]) {
+    hand=weaponHand
+    history.clear()
+    steps=[startBurst]
+    for(local i=0;i<18;i++) steps.append(fireRound)
+    steps.append(blank)
+    TG_Monitor()
+    assert(countCue("player_slide")==1)
+    assert(countCue("recoil_automatic_l")== (hand==0?18:0))
+    assert(countCue("recoil_automatic_r")== (hand==1?18:0))
+}
+if (multi) {
+    assert(killBindings==0)
+    history.clear()
+    steps=[startBurst,function(){viewTarget=Pilot()},fireRound,fireRound,
+           function(){viewTarget=null},blank,function(){replay=true},endSlide,fireRound,
+           function(){replay=false},blank]
+    TG_Monitor()
+    assert(countCue("player_slide")==0 && countCue("recoil_automatic_r")==0)
+    steps=[startBurst,die,blank,respawn,fireRound,blank]
+    TG_Monitor()
+    assert(countCue("player_killed")==1 && countCue("player_slide")==1)
+    assert(countCue("recoil_automatic_r")==1)
+}
 print("verified "+scenario+"\n")

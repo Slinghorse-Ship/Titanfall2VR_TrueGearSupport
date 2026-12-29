@@ -166,16 +166,26 @@ int main() {
     waitFor([]{return sends==6;});
     std::this_thread::sleep_for(130ms);
     assert(sends==6);
+    emit(0,.7f);
+    assert(Submit("player_slide"));
+    waitFor([]{return sends==7;});
+    std::this_thread::sleep_for(125ms);
+    emit(0,.7f); // Generic rumble during the last phase must stay quiet.
+    std::this_thread::sleep_for(110ms);
+    assert(sends==7);
+    emit(0,.7f);
+    waitFor([]{return sends==8;});
+    std::this_thread::sleep_for(210ms);
     emit(0,.5f);
     ClearPending();
     std::this_thread::sleep_for(70ms);
-    assert(sends==6);
+    assert(sends==8);
     emit(0,.8f);
     UnbindControllerLayer();
     emit(1,1);
     assert(!mockReferences);
     std::this_thread::sleep_for(70ms);
-    assert(sends==6);
+    assert(sends==8);
     assert(BindControllerLayer());
     emit(0,1);
     assert(destroy(inst)==XR_SUCCESS);
@@ -183,5 +193,5 @@ int main() {
     UnbindControllerLayer();
     assert(!BindControllerLayer() && !mockReferences);
     std::this_thread::sleep_for(70ms);
-    assert(sends==6 && ClosePlayer());
+    assert(sends==8 && ClosePlayer());
 }

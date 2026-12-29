@@ -68,5 +68,5 @@ with tempfile.TemporaryDirectory() as work:
         raise SystemExit(1)
     actual=set(result.stdout.splitlines())-{'verified'}
     wanted=set(re.findall(r"\| `([a-z_]+)` \|",pathlib.Path('PATTERNS.md').read_text()))
-    assert len(wanted)==61 and actual==wanted,(wanted-actual,actual-wanted)
-    print('All 61 cues reached from synthetic game signals, 512 damage cases, death/reset, charge, reload and replay OK')
+    assert len(wanted)==62 and actual==wanted,(wanted-actual,actual-wanted)
+    print('All 62 cues reached from synthetic game signals, 512 damage cases, death/reset, slide, charge, reload and replay OK')

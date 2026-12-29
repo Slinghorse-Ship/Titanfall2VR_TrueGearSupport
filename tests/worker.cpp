@@ -13,6 +13,21 @@ template<class F> void until(F ready) {
 }
 int main(int argc, char** argv) {
     using namespace feedback;
+    if (argc==2 && std::string(argv[1])=="--burst") {
+        available=true;
+        StartPlayer();
+        until(Online);
+        const auto start=std::chrono::steady_clock::now();
+        assert(Submit("player_slide"));
+        for (int i=0;i<18;++i) {
+            std::this_thread::sleep_until(start+std::chrono::microseconds(1000000*i/18));
+            Controller(3,.8f,27);
+            assert(Submit("recoil_automatic_r"));
+        }
+        until([]{return sends==19;});
+        assert(ClosePlayer());
+        return 0;
+    }
     if (argc==2 && std::string(argv[1])=="--campaign") {
         available=true;
         StartPlayer();

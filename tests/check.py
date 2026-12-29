@@ -8,7 +8,7 @@ for key in events:
     literal = key[:-1] if key.endswith(('_l','_r')) else key
     assert '"'+literal+'"' in source, key
 assert 'BH_' not in source and 'PT_' not in source
-assert len(events)==61, events
+assert len(events)==62, events
 
 
 def decode(raw):
@@ -75,6 +75,12 @@ for raw,key in zip(delivered,expected):
     uid,tracks = decode(raw)
     assert uid.startswith('TF2VR_'+key+'_') and tracks==by_event[key], key
 print('Campaign duplicates merged in both orders, grenade hit and death both delivered')
+burst = subprocess.check_output([str(pathlib.Path('build')/'test'),'--burst']).splitlines()
+assert len(burst)==19
+for raw,key in zip(burst,['player_slide'] + ['recoil_automatic_r']*18):
+    uid,tracks = decode(raw)
+    assert uid.startswith('TF2VR_'+key+'_') and tracks==by_event[key]
+print('Slide and all 18 automatic shots delivered with overlapping controller input')
 
 exact = collisions(by_event,True)
 shape = collisions(by_event,False)
@@ -89,11 +95,42 @@ assert signature([sample])!=signature([other])
 split = [dict(sample,end_time=55),dict(sample,start_time=55)]
 assert signature([sample])==signature(split)
 
-assert by_event['player_jump'][0]['index']==[104,107,109,110,113,114]
+takeoff,lift = by_event['player_jump']
+assert set(takeoff['index']) == {104,107,109,110,113,114,13,14}
+assert set(lift['index']) == {104,105,106,107,5,6,9,10} and lift['end_time']==135
+# Check the path over both panels, including left/right symmetry at each step.
+for key in ('player_jump','player_land','player_slide','player_mantle','player_dodge',
+            'begin_wallrun','end_wallrun','zipline','titan_core_charge','titan_melee',
+            'titan_flight','recoil_titan','recoil_titan_rockets'):
+    indices = set()
+    for part in by_event[key]:
+        assert set(part['index'])=={m^3 for m in part['index']}, key
+        indices.update(part['index'])
+    assert min(indices)<20 and max(indices)>=100, key
+slide = by_event['player_slide']
+assert [(t['start_time'], t['end_time'], t['start_intensity']) for t in slide] == [
+    (0,60,53), (60,120,70), (120,200,53)]
+assert [set(t['index']) for t in slide] == [
+    {13,14,17,18}, {12,15,112,115}, {113,114,116,117,118,119}]
+for t in slide:
+    for landing in by_event['player_land']:
+        if t['start_time'] < landing['end_time'] and landing['start_time'] < t['end_time']:
+            assert set(t['index']).isdisjoint(landing['index'])
 assert by_event['recoil_titan'][-1]['end_time']==100
 assert by_event['recoil_titan_rockets'][-1]['end_time']==140
 assert by_event['recoil_shotgun_l'][-1]['end_time']==125
-assert by_event['recoil_automatic_r'][-1]['end_time']==65
+for side in 'lr':
+    for weapon,power,duration in [('automatic',50,55),('pistol',60,80),('rifle',70,95),
+                                  ('heavy',80,155),('shotgun',90,125)]:
+        kick = by_event['recoil_'+weapon+'_'+side]
+        assert max(kick[0]['index'])<8 and min(kick[1]['index'])>=100
+        assert kick[0]['start_intensity']==power and kick[-1]['end_time']==duration
+        for a,b in zip(kick,kick[1:]):
+            assert a['end_time']==b['start_time'] and a['start_intensity']>b['start_intensity']
+    charge = by_event['charge_rifle_'+side]
+    assert min(charge[0]['index'])>=100 and max(charge[1]['index'])<8
+    for rpm in (600,900,1080):
+        assert by_event['recoil_automatic_'+side][-1]['end_time'] <= 60000/rpm
 assert by_event['charge_railgun'][-1]['end_time']==80
 assert by_event['heartbeat'][0]['index']==[5,9]
 for name,rows,levels in [('player_killed',[4,3,2,1,0],[100,95,90,85,80]),
@@ -111,7 +148,8 @@ for name,rows,levels in [('player_killed',[4,3,2,1,0],[100,95,90,85,80]),
     assert seen == set(range(20))|set(range(100,120))
 assert len(by_event['body_hit'][0]['index'])==2
 print('Death and fall: opposite 200 ms waves, each of 40 motors exactly once')
-lower,upper = by_event['zipline']
+lower,upper,shoulders = by_event['zipline']
+assert set(shoulders['index'])=={0,3,100,103,104,107}
 assert lower['end_time'] < upper['start_time']
 for track,row in ((lower,12),(upper,8)):
     front = set(range(row,row+4))
@@ -121,6 +159,9 @@ for side in 'lr':
         return by_event['reload_'+action+'_'+side]
     assert [t['index'][0]//4 for t in steps('magazine_out')]==[1,2,3]
     assert [t['index'][0]//4 for t in steps('magazine_in')]==[3,2,1]
+    for action in ('magazine_in','magazine_out'):
+        for t in steps(action):
+            assert min(t['index'])<20 and max(t['index'])>=100
     first,second = steps('rack')
     assert second['start_time']-first['end_time'] >= 40
 for key in ('titan_core_ready','titan_core_charge','titan_core_active','titan_tactical',
@@ -134,6 +175,7 @@ levels = {
     45: {'titan_footstep','player_mantle','grenade_throw'},
     50: {'recoil_automatic'},
     55: {'shield_damage','player_dodge','timeshift'},
+    60: {'recoil_pistol'},
     65: {'impact','recoil_titan','titan_flight'},
     75: {'player_land','titanfall'},
     80: {'charge_rifle','charge_railgun','recoil_heavy','explosion','recoil_titan_rockets'},
@@ -157,14 +199,11 @@ for key,tracks in by_event.items():
 print(len(events), 'unique Shake timelines even without strength; mirrored hands, stop, disconnect and unload OK')
 
 xr = subprocess.check_output([str(pathlib.Path("build")/"controller-test")]).splitlines()
-assert len(xr)==6
-for line,(event,indices,power,ms) in zip(xr,[
+assert len(xr)==8
+for line,(event,indices,power,ms) in zip(xr[:3],[
     ("controller_l",[8,12,108,112],14,55),
     ("controller_r",[11,15,111,115],75,110),
-    ("controller_both",[8,12,108,112,11,15,111,115],68,110),
-    ("player_jump",[104,107,109,110,113,114],70,135),
-    ("player_jump",[104,107,109,110,113,114],70,135),
-    ("body_hit",[109,110],100,110)
+    ("controller_both",[8,12,108,112,11,15,111,115],68,110)
 ]):
     envelope = json.loads(line)
     assert envelope["Method"]=="play_no_registered"
@@ -173,7 +212,16 @@ for line,(event,indices,power,ms) in zip(xr,[
     t, = body["tracks"]
     assert t["action_type"]=="Shake" and t["index"]==indices
     assert t["start_intensity"]==t["end_intensity"]==power and t["end_time"]==ms
-print("OpenXR mock loader, opt-out, pass-through, hand merge, rate limit, jump/hit overlap and stop OK")
+for line in xr[3:5]:
+    uid,tracks = decode(line)
+    assert uid.startswith('TF2VR_player_jump_') and tracks==by_event['player_jump']
+uid,hit = decode(xr[5])
+assert uid.startswith('TF2VR_body_hit_') and len(hit)==1
+assert hit[0]['index']==[109,110] and hit[0]['start_intensity']==100 and hit[0]['end_time']==110
+uid,tracks = decode(xr[6])
+assert uid.startswith('TF2VR_player_slide_') and tracks==slide
+assert decode(xr[7])[0].startswith('TF2VR_controller_both_')
+print("OpenXR mock loader, opt-out, pass-through, hand merge, rate limit, jump/slide/hit overlap and stop OK")
 
 # The default test enumerates events from the game. The optional isolated
 # test passes only the resulting names into a minimal SDK-free build.
@@ -202,4 +250,4 @@ if '--isolated' in sys.argv:
         for names in collisions(sample,False):
             errors.append((case//8, case%8, names))
     assert not errors, f'Collisions by row and sector: {errors}'
-    print('Isolated Player core: all 61 x 5 rows x 8 sectors OK with fake WinHTTP')
+    print('Isolated Player core: all 62 x 5 rows x 8 sectors OK with fake WinHTTP')

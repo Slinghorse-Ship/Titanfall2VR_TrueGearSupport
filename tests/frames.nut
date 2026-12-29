@@ -15,6 +15,8 @@
 ::steps <- []
 ::vars <- {}
 ::replay <- false
+::viewTarget <- null
+::frameInterval <- 0.1
 ::hand <- 1
 ::multi <- false
 ::damageBindings <- 0
@@ -26,17 +28,17 @@ function TG_Play(key,level,yaw,row) {
 function TG_Log(note) { notes.append(note) }
 function IsValid(obj) { return obj!=null }
 function IsAlive(obj) { return obj.alive }
-function GetLocalViewPlayer() { return pilot }
+function GetLocalViewPlayer() { return viewTarget==null ? pilot : viewTarget }
 function GetLocalClientPlayer() { return pilot }
 function GetPlayerArray() { return [pilot] }
 function IsWatchingKillReplay() { return replay }
 function IsWatchingSpecReplay() { return false }
 function IsMultiplayer() {return multi}
 function Time() { return clock }
-function GetMapName() { return "sp_hub_timeshift" }
+function GetMapName() { return multi ? "mp_angel_city" : "sp_hub_timeshift" }
 function MockFrame() {
     if (!steps.len()) return false
-    clock+=0.1
+    clock+=frameInterval
     local f=steps.remove(0)
     f()
     return true
@@ -77,6 +79,8 @@ class Pilot {
     pos=null
     vel=null
     ground=true
+    sliding=false
+    crouched=false
     wall=false
     line=false
     ledge=false
@@ -112,6 +116,8 @@ class Pilot {
     function EyeAngles(){return Vec()}
     function GetVelocity(){return vel}
     function IsOnGround(){return ground}
+    function IsSliding(){assert(!titan);return sliding}
+    function IsCrouched(){return crouched}
     function IsWallRunning(){return wall}
     function IsZiplining(){return line}
     function IsTraversing(){return ledge}
@@ -172,7 +178,8 @@ steps=[
     function(){pilot.vel=Vec(0,0,290);pilot.ground=false},
     function(){pilot.vel=Vec(0,0,-230)},
     function(){pilot.ground=true;pilot.vel=Vec()},
-    function(){pilot.wall=true},
+    function(){pilot.sliding=true},
+    function(){pilot.sliding=false;pilot.wall=true},
     function(){pilot.wall=false;pilot.ledge=true;pilot.hp=21;pilot.shield=30},
     function(){pilot.line=true;pilot.hp=75;pilot.pos=Vec(3100)},
     function(){pilot.titan=true;pilot.vel=Vec(210)},

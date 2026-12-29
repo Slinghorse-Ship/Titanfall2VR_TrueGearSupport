@@ -63,6 +63,7 @@ inline int nominal(const std::string& key) {
     if (key=="titan_footstep" || key=="player_mantle" || key=="grenade_throw") return 45;
     if (key.rfind("recoil_automatic_",0)==0) return 50;
     if (key=="shield_damage" || key=="player_dodge" || key=="timeshift") return 55;
+    if (key.rfind("recoil_pistol_",0)==0) return 60;
     if (key=="impact" || key=="recoil_titan" || key=="titan_flight") return 65;
     if (key=="player_land" || key=="titanfall") return 75;
     if (key.rfind("recoil_heavy_",0)==0 || key=="recoil_titan_rockets" || key=="explosion") return 80;
@@ -76,17 +77,21 @@ inline int nominal(const std::string& key) {
 inline Pattern handPattern(const std::string& action, int hi, int mid, int lo) {
     if (action=="draw_primary") return {{0,50,mid,{108,112}}, {55,115,hi,{0,4}}};
     if (action=="draw_secondary") return {{0,45,mid,{16}}, {50,105,hi,{8,12}}};
-    // Release falls away from the magazine well. Insertion travels back
+    // Follow the weapon-side flank down to the belt. Insertion travels back
     // up to a firmer seat. The slide moves back and returns after a gap.
-    if (action=="reload_magazine_out") return {{0,45,hi,{4,5}}, {55,100,mid,{8}}, {105,150,lo,{12}}};
-    if (action=="reload_magazine_in") return {{0,45,lo,{12}}, {45,90,mid,{8}}, {105,165,hi,{4,5}}};
-    if (action=="reload_rack") return {{0,45,hi,{0,100}}, {90,145,mid,{0,1}}};
-    if (action=="recoil_automatic") return {{0,65,hi,{0,1,4,5}}};
-    if (action=="recoil_pistol") return {{0,80,hi,{0,1}}};
-    if (action=="recoil_rifle") return {{0,55,hi,{0,1,4,5}}, {55,95,mid,{100,104}}};
-    if (action=="recoil_heavy") return {{0,70,hi,{0,4,100}}, {70,125,mid,{104,108}}};
-    if (action=="recoil_shotgun") return {{0,75,hi,{0,1,4,5,100,101}}, {75,125,mid,{4,5,8,9}}};
-    if (action=="charge_rifle") return {{0,80,hi,{0,4}}};
+    if (action=="reload_magazine_out") return {{0,45,hi,{4,5,104}}, {55,100,mid,{8,108}}, {105,150,lo,{12,112}}};
+    if (action=="reload_magazine_in") return {{0,45,lo,{12,112}}, {45,90,mid,{8,108}}, {105,165,hi,{4,5,104}}};
+    if (action=="reload_rack") return {{0,45,hi,{0,100,104}}, {90,145,mid,{0,1}}};
+    // Chest to shoulder blade, always on the weapon side. Automatic fire
+    // fits a 55 ms shot interval. Charging travels in the opposite direction.
+    if (action=="recoil_automatic") return {{0,30,hi,{0,1,4}}, {30,55,mid,{100,104}}};
+    if (action=="recoil_pistol") return {{0,45,hi,{0,1}}, {45,80,mid,{100}}};
+    if (action=="recoil_rifle") return {{0,55,hi,{0,1,4,5}}, {55,95,mid,{100,104,105}}};
+    if (action=="recoil_heavy") return {{0,55,hi,{0,1,4,5}}, {55,110,mid,{100,101,104,105}},
+                                       {110,155,lo,{108,109}}};
+    if (action=="recoil_shotgun") return {{0,50,hi,{0,1,4,5}}, {50,95,mid,{100,101,104,105}},
+                                         {95,125,lo,{8,9,108,109}}};
+    if (action=="charge_rifle") return {{0,40,mid,{100,104}}, {40,80,hi,{0,4}}};
     return {};
 }
 
@@ -123,19 +128,28 @@ inline Pattern timeline(const std::string& key, float gain, float yaw, float hei
         return {{0,65,hi,wide}, {95,160,mid,{at(0,4),at(1,4)}}};
     }
 
-    // Pilot and movement. Jump stays on the six verified back positions.
+    // Pilot and movement. Keep the six back motors at takeoff, then lift toward the shoulders.
     if (key=="heartbeat") return {{0,55,hi,{5,9}}, {105,150,mid,{5}}};
     if (key=="healing") return {{0,55,lo,{13,14}}, {55,115,mid,{9,10}}, {115,180,hi,{5,6}}};
     if (key=="player_spawned") return {{0,120,hi,{5,6,9,10}}};
-    if (key=="player_jump") return {{0,135,hi,{104,107,109,110,113,114}}};
-    if (key=="player_land") return {{0,110,hi,{16,19,116,119}}};
-    if (key=="player_mantle") return {{0,65,hi,{0,3}}, {70,145,mid,{104,107}}};
-    if (key=="player_dodge") return {{0,85,hi,{8,11,108,111}}};
-    if (key=="begin_wallrun") return {{0,55,mid,{12,15}}, {55,125,hi,{4,7}}};
-    if (key=="end_wallrun") return {{0,55,hi,{104,107}}, {65,130,mid,{112,115}}};
-    // At latch-on, lift from lower to upper abdomen and the matching back rows.
-    if (key=="zipline") return {{0,65,hi,{12,13,14,15,112,113,114,115}},
-                                {90,155,hi,{8,9,10,11,108,109,110,111}}};
+    if (key=="player_jump") return {{0,85,hi,{104,107,109,110,113,114,13,14}},
+                                    {85,135,mid,{104,105,106,107,5,6,9,10}}};
+    // Wrap from the lower abdomen around both hips to the lower back.
+    // The landing and slide use separate motors during the impact.
+    if (key=="player_slide") return {{0,60,mid,{13,14,17,18}}, {60,120,hi,{12,15,112,115}},
+                                     {120,200,mid,{113,114,116,117,118,119}}};
+    if (key=="player_land") return {{0,55,hi,{16,19,116,119}}, {55,110,mid,{8,9,10,11,108,109,110,111}}};
+    if (key=="player_mantle") return {{0,50,hi,{0,3,100,103}}, {50,105,hi,{104,107,108,111}},
+                                      {105,165,mid,{9,10,13,14}}};
+    // No reliable side signal for dash or wallrun. Keep both flanks balanced.
+    if (key=="player_dodge") return {{0,55,hi,{8,11,108,111}}, {55,110,mid,{9,10,109,110}}};
+    if (key=="begin_wallrun") return {{0,50,mid,{12,15,112,115}}, {50,100,hi,{8,11,108,111}},
+                                      {100,150,mid,{4,7,104,107}}};
+    if (key=="end_wallrun") return {{0,60,hi,{100,103,104,107}}, {60,130,mid,{8,11,12,15,112,115}}};
+    // Brace the abdomen and back, then transfer the pull to the shoulders.
+    if (key=="zipline") return {{0,55,hi,{12,13,14,15,112,113,114,115}},
+                                {70,135,hi,{8,9,10,11,108,109,110,111}},
+                                {140,195,mid,{0,3,100,103,104,107}}};
     if (deathCue(key)) return deathWave(key=="falling_die");
     if (key=="grenade_take") return {{0,50,mid,{13,14}}, {55,115,hi,{9,10}}};
     if (key=="grenade_store") return {{0,55,mid,{9,10}}, {65,125,hi,{13,14}}};
@@ -150,22 +164,26 @@ inline Pattern timeline(const std::string& key, float gain, float yaw, float hei
     if (key=="player_exit_titan") return {{0,50,hi,{5,6,9,10}}, {55,110,mid,{4,7,12,15}},
                                           {115,180,lo,{100,103,116,119}}};
     if (key=="titan_core_ready") return {{0,55,hi,{101,102}}, {115,175,hi,{101,102}}};
-    if (key=="titan_core_charge") return {{0,50,lo,{113,114}}, {50,105,mid,{109,110}}, {105,165,hi,{105,106}}};
+    if (key=="titan_core_charge") return {{0,50,lo,{13,14,113,114}}, {50,105,mid,{9,10,109,110}},
+                                          {105,165,hi,{5,6,105,106}}};
     if (key=="titan_core_active") return {{0,60,hi,{109,110,9,10}}, {60,125,hi,{8,11,108,111}},
                                           {125,195,mid,{0,3,100,103,16,19,116,119}}};
     if (key=="titan_laser") return {{0,55,mid,{101,102}}, {55,155,hi,{1,2}}, {155,200,lo,{5,6}}};
-    if (key=="titan_melee") return {{0,45,mid,{104,107}}, {45,145,hi,{0,3,4,7}}};
+    if (key=="titan_melee") return {{0,45,mid,{12,15,104,107,108,111}}, {45,105,hi,{0,3,4,7}},
+                                    {105,155,mid,{5,6,9,10,105,106}}};
     if (key=="titan_shield_start") return {{0,60,mid,{13,14}}, {60,115,hi,{8,9,10,11}}, {115,185,hi,{0,1,2,3}}};
     if (key=="titan_tactical") return {{0,45,hi,{8,108}}, {65,110,hi,{11,111}}, {135,185,mid,{8,11,108,111}}};
-    if (key=="titan_flight") return {{0,75,hi,{116,119}}, {75,140,mid,{112,115}}, {140,200,lo,{108,111}}};
+    if (key=="titan_flight") return {{0,75,hi,{16,19,116,119}}, {75,140,mid,{12,15,112,115}},
+                                     {140,200,lo,{104,107,108,111}}};
     if (key=="titan_footstep") return {{0,65,hi,{116,117,118,119}}, {90,145,lo,{16,19}}};
     if (key=="titan_destroyed") return {{0,65,hi,{0,3,100,103}}, {70,125,mid,{5,6,105,106}},
                                         {135,200,lo,{12,15,112,115}}};
     if (key=="shield_damage") return {{0,55,hi,{4,7,8,11}}, {75,120,mid,{5,6}}};
     if (key=="titan_hit") return {{0,80,hi,{4,7,8,11}}, {80,165,mid,{104,107,108,111}}};
     if (key=="charge_railgun") return {{0,40,mid,{100,103}}, {40,80,hi,{0,3}}};
-    if (key=="recoil_titan") return {{0,100,hi,{0,3,100,103}}};
-    if (key=="recoil_titan_rockets") return {{0,55,hi,{0,3,100,103}}, {85,140,mid,{100,103,104,107}}};
+    if (key=="recoil_titan") return {{0,45,hi,{0,3,4,7}}, {45,100,mid,{100,103,104,107}}};
+    if (key=="recoil_titan_rockets") return {{0,50,hi,{0,3,100,103}}, {70,110,mid,{104,105,106,107}},
+                                            {110,140,lo,{108,111}}};
     return {};
 }
 
@@ -233,7 +251,7 @@ inline std::string message(const Pattern& pattern, const std::string& event) {
     }
     // For each recipe, first motor encodes sector and row. Peak and total
     // time determine all remaining variable values. Bump revision on edits.
-    std::string id = "TF2VR_" + event + "_v19_" + std::to_string(pattern.front().motors.front())
+    std::string id = "TF2VR_" + event + "_v20_" + std::to_string(pattern.front().motors.front())
         + "_" + std::to_string(peak(pattern)) + "_" + std::to_string(previous);
     auto body = R"({"name":")" + id + R"(","uuid":")" + id + R"(","keep":"False","priority":0,"tracks":[)" + tracks + "]}";
     return R"({"Method":"play_no_registered","Body":")" + base64(body) + "\"}";

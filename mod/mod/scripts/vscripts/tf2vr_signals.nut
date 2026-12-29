@@ -295,6 +295,20 @@ function TG_Motion( s, p, now )
     local wall = p.IsWallRunning()
     local rope = p.IsZiplining()
     local ledge = p.IsTraversing()
+    // A slide can start on the landing frame. Arm only on a fresh transition
+    // and consume it once, even if ground contact flickers on a slope.
+    local pilotSliding = !p.IsTitan() && p.IsSliding()
+    if ( TG_Changed( s, "sliding", pilotSliding ) )
+    {
+        s.slidePending <- pilotSliding && !wall && !rope && !ledge
+        TG_Log( pilotSliding ? "slide start" : "slide end" )
+    }
+    if ( "slidePending" in s && s.slidePending && ground )
+    {
+        s.slidePending = false
+        if ( !wall && !rope && !ledge && TG_Due( s, "slideAt", now, 0.20 ) )
+            TG_Cue( "player_slide" )
+    }
     if ( TG_Changed( s, "wall", wall ) )
         TG_Cue( wall ? "begin_wallrun" : "end_wallrun" )
     if ( TG_Changed( s, "line", rope ) && rope )

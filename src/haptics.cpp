@@ -225,7 +225,10 @@ bool Submit(const char* name, float gain, float angle, float height, bool server
     }
     if (pending.hands) logging::Info("drop controller named_event");
     pending = {};
-    quietUntil = std::max(quietUntil, now + 95ms);
+    // A generic controller pulse must not mask the tail of a named cue.
+    // Named events such as shooting during a slide remain independent.
+    const auto quiet = std::max(95ms, std::chrono::milliseconds(pattern.back().end));
+    quietUntil = std::max(quietUntil, now + quiet);
     if (queue.size()>=32) {
         logging::Info("drop %s queue_full",queue.front().key.c_str());
         queue.pop_front();
