@@ -37,14 +37,23 @@ int main() {
     await(feedback::Online);
     ns::VM server{{},0}, client{{},1}, ui{{},2};
     for (auto vm : {&client,&ui,&server,&client}) plugin->created(vm);
+    assert(ns::registered[0].size()==2 && ns::registered[1].size()==3);
+    assert(std::string(ns::registered[1][2]->name)=="TG_SetOpenXR");
     for (auto& methods: ns::registered) {
-        assert(methods.size()==2);
         assert(std::string(methods[0]->name)=="TG_Play");
         assert(std::string(methods[1]->name)=="TG_Log");
     }
     assert(!plugin->unload());
     char death[]="player_killed", reset[]="falling_die", record[]="reset quick_death\nfake";
     char unknown[]="ability unknown mapped=", jump[]="player_jump";
+    auto setting=ns::registered[1][2]->invoke;
+    char off[]="off", on[]="on", invalid[]="bad";
+    setting(off);
+    setting(invalid);
+    feedback::Controller(3,.8f,90);
+    std::this_thread::sleep_for(50ms);
+    assert(!sends);
+    setting(on);
     auto campaign=ns::registered[0][0]->invoke;
     auto game=ns::registered[1][0]->invoke;
     ns::registered[0][1]->invoke(record);
@@ -68,7 +77,7 @@ int main() {
     };
     auto trace=read("session.log");
     for (auto phrase:{"drop falling_die duplicate","reset quick_death_fake","drop player_jump duplicate",
-                      "drop controller cooldown_or_game","Shake sent player_killed","plugin_end"})
+                      "xr_setting enabled=0","xr_setting enabled=1","drop controller cooldown_or_game","Shake sent player_killed","plugin_end"})
         assert(trace.find(phrase)!=std::string::npos);
     assert(trace.find("Shake sent player_jump")!=trace.rfind("Shake sent player_jump"));
     assert(trace.find("Shake sent falling_die")==std::string::npos);

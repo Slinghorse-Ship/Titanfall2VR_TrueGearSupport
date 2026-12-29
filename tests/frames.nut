@@ -29,6 +29,8 @@ function TG_Play(key,level,yaw,row) {
     history.append(key)
     if (measure) print("cue "+key+" "+level+" "+yaw+" "+row+"\n")
 }
+::xrStates <- []
+function TG_SetOpenXR(value) {xrStates.append(value)}
 function TG_Log(note) { notes.append(note) }
 function IsValid(obj) { return obj!=null && (!("gone" in obj) || !obj.gone) }
 function IsAlive(obj) { return obj.alive }

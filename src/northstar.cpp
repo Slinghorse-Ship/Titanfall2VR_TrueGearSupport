@@ -87,11 +87,20 @@ int32_t trace(void* stack) noexcept {
     logging::Info("probe %s %s",C ? "client" : "campaign",clean);
     return 0;
 }
+int32_t setOpenXR(void* stack) noexcept {
+    try {
+        const auto value=engine[1].stringAt(stack,1);
+        if (value && !std::strcmp(value,"off")) feedback::SetControllerEnabled(false);
+        if (value && !std::strcmp(value,"on")) feedback::SetControllerEnabled(true);
+    } catch (...) { logging::Warn("xr_setting_failed"); }
+    return 0;
+}
 Binding table[2][2]{};
+Binding controllerSetting{};
 struct Lifecycle {
     virtual void init(HMODULE, const void*, bool) {
         logging::Open();
-        logging::Info("plugin_start version=0.2.7");
+        logging::Info("plugin_start version=0.2.8");
         feedback::StartPlayer();
     }
     virtual void finalize() {
@@ -122,6 +131,11 @@ struct Lifecycle {
         functions[1]={"TG_Log","TG_Log","Record a local diagnostic","void",
             "string message",{},32,{},c ? trace<1> : trace<0>};
         for (auto& f:functions) api.install(vm,&f,1);
+        if (c==1) {
+            controllerSetting={"TG_SetOpenXR","TG_SetOpenXR","Toggle controller forwarding","void",
+                               "string state",{},32,{},setOpenXR};
+            api.install(vm,&controllerSetting,1);
+        }
         logging::Info("vm_bound vm=%d",c);
     }
     virtual void destroying(VM* vm) {

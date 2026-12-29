@@ -11,7 +11,7 @@ Vibration only.
 
 ## Installation
 
-1. Download [TrueGear-Support.zip](https://github.com/Slinghorse-Ship/Titanfall2VR_TrueGearSupport/releases/download/v0.2.7/TrueGear-Support.zip) and extract it to a new folder on a local drive.
+1. Download [TrueGear-Support.zip](https://github.com/Slinghorse-Ship/Titanfall2VR_TrueGearSupport/releases/download/v0.2.8/TrueGear-Support.zip) and extract it to a new folder on a local drive.
 2. If Titanfall 2 or CircuitLord is running, close it. Run `Start-TrueGear.cmd` from the extracted folder.
 3. In **Titanfall 2 VR → Addons**, find **TrueGear Support**. Select **Install** the first time or **Update** if a newer version is available. If it already says **Installed**, skip this step.
 
@@ -23,7 +23,13 @@ The starter adds TrueGear to CircuitLord locally and enables OpenXR Vibrations b
 
 Your controllers keep their normal feedback. The addon also sends short vest pulses for OpenXR vibrations, including rumble in cutscenes. A left-hand signal uses two motors on the left abdomen and two on the left back. The right hand mirrors this. Both hands together or an unspecified hand use all eight motors.
 
-Game effects take priority to prevent double pulses. Menu vibrations can also reach the vest. For one session without controller feedback on the vest, run `Start-TrueGear.cmd -NoControllerHaptics`.
+Game effects take priority to prevent double pulses.
+
+### How to turn off OpenXR Vibrations
+
+Open **VR Settings** from the main menu or pause menu. At the bottom, click **OpenXR Vibrations** or press **X** on your controller until it reads **OpenXR Vibrations (Off)**. Start or resume gameplay to apply the change. Select **On** in the same place to turn it back on.
+
+**Off** stops controller rumble from reaching the vest. Your controllers still vibrate, and the 62 game effects stay active. To disable forwarding from startup for one session, including the main menu, run `Start-TrueGear.cmd -NoControllerHaptics`.
 
 ## What you’ll feel
 

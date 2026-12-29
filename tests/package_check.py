@@ -34,10 +34,10 @@ with zipfile.ZipFile(package) as z:
     assert bridge.startswith(b'MZ') and bridge!=plugin
     assert b'bhaptics_library.dll' not in plugin.lower()
     assert b'bhaptics_library.dll'.decode().encode('utf-16le') not in plugin.lower()
-    assert b'TG_Play' in plugin and b'TG_Log' in plugin
+    assert b'TG_Play' in plugin and b'TG_Log' in plugin and b'TG_SetOpenXR' in plugin
     for old in [b'BH_Play',b'PT_Kick',b'ProTube',b'bhaptics']:
         assert old.lower() not in plugin.lower()
-    assert b'_v22_' in plugin and b'0.2.7' in plugin
+    assert b'_v22_' in plugin and b'0.2.8' in plugin
     assert b'CreateInterface' in plugin and b'xrNegotiateLoaderApiLayerInterface' not in plugin
     assert b'xrNegotiateLoaderApiLayerInterface' in bridge and b'TF2VR_BindHapticsV1' in bridge
     for forbidden in (b'CreateInterface', b'winhttp.dll', b'play_no_registered', b'Northstar.dll'):

@@ -21,6 +21,8 @@ struct Event {
     tg::Pattern pattern;
     Clock::time_point created;
     unsigned generation;
+    bool controller = false;
+    unsigned controllerEpoch = 0;
 };
 std::mutex guard;
 std::condition_variable wake;
@@ -39,6 +41,8 @@ Clock::time_point titanLoss{}, dodge{}, windup{}, storeGrenade{};
 
 tg::ControllerPulse pending;
 unsigned controllerCount = 0;
+bool controllerEnabled = true;
+unsigned controllerEpoch = 0;
 
 void clearEvents() {
     queue.clear();
@@ -60,7 +64,7 @@ void flushController() {
     const auto hands = pending.hands;
     auto pulse = pending.take(now);
     queue.push_back({hands == 1 ? "controller_l" : hands == 2 ? "controller_r" : "controller_both",
-                     {std::move(pulse)}, pending.at, generation});
+                     {std::move(pulse)}, pending.at, generation, true, controllerEpoch});
 }
 
 void run() {
@@ -100,6 +104,7 @@ void run() {
                         auto data = tg::message(event.pattern, event.key);
                         lock.lock();
                         if (stopping || event.generation != generation || data.empty()
+                            || (event.controller && (!controllerEnabled || event.controllerEpoch != controllerEpoch))
                             || Clock::now()-event.created > 100ms) {
                             logging::Info("drop %s stale_or_cancelled",event.key.c_str());
                             continue;
@@ -222,10 +227,25 @@ bool Submit(const char* name, float gain, float angle, float height, bool server
     return true;
 }
 
+void SetControllerEnabled(bool enabled) {
+    std::lock_guard lock(guard);
+    if (controllerEnabled == enabled) return;
+    controllerEnabled = enabled;
+    ++controllerEpoch;
+    // Keep game cues and their duplicate guard intact. A pulse already sent
+    // to the Player can finish, but no pending input survives a toggle.
+    pending.stop(3);
+    queue.erase(std::remove_if(queue.begin(), queue.end(),
+                              [](const Event& e) { return e.controller; }), queue.end());
+    logging::Info("xr_setting enabled=%d", int(enabled));
+    wake.notify_one();
+}
+
 void Controller(unsigned hands, float amplitude, int ms) {
     if (!hands || hands > 3 || !std::isfinite(amplitude) || amplitude <= 0 || amplitude > 1 || ms <= 0)
         return;
     std::lock_guard lock(guard);
+    if (!controllerEnabled) return;
     logging::Info("xr hands=%u amplitude=%.3f ms=%d",hands,amplitude,ms);
     if (!online || stopping) { logging::Info("drop controller offline"); return; }
     ++controllerCount;
@@ -240,8 +260,9 @@ void Controller(unsigned hands, float amplitude, int ms) {
 }
 
 void StopController(unsigned hands) {
-    logging::Info("xr_stop hands=%u", hands);
     std::lock_guard lock(guard);
+    if (!controllerEnabled) return;
+    logging::Info("xr_stop hands=%u", hands);
     if (pending.hands & hands)
         logging::Info("xr_cancel hands=%u",pending.hands & hands);
     pending.stop(hands);

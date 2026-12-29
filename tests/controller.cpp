@@ -135,6 +135,15 @@ int main() {
     assert(stop(session,&action)==XR_SUCCESS && stops==1);
     std::this_thread::sleep_for(65ms);
     assert(sends==0);
+    // A disabled vest still passes through to the runtime. No muted pulse
+    // should survive re-enabling, and the next new pulse must be delivered.
+    SetControllerEnabled(false);
+    emit(1,1); emit(2,1);
+    std::this_thread::sleep_for(60ms);
+    assert(sends==0);
+    SetControllerEnabled(true);
+    std::this_thread::sleep_for(60ms);
+    assert(sends==0);
     emit(1,.1f); emit(2,1.0f);
     assert(stop(session,&action)==XR_SUCCESS && stops==2);
     waitFor([]{return sends==1;});

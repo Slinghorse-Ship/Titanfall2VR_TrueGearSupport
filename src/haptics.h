@@ -10,4 +10,5 @@ namespace feedback {
     void UnbindControllerLayer();
     void Controller(unsigned hands, float amplitude, int ms);
     void StopController(unsigned hands);
+    void SetControllerEnabled(bool enabled);
 }

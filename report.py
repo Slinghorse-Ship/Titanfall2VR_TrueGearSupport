@@ -41,7 +41,7 @@ def summarize(lines):
                 unmapped[row[3]]+=1
         elif row[0]=='xr' and len(row)>1:
             controls[row[1]]+=1
-        elif row[0] in ('xr_bound','vm_bind_failed','trace_overflow','disconnect','stop'):
+        elif row[0] in ('xr_bound','xr_setting','vm_bind_failed','trace_overflow','disconnect','stop'):
             probes[' '.join(row[:2])]+=1
     print(f'Game events {sum(observed.values())}, distinct effects {len(observed)} of {total}')
     print(f'Sent {sum(sent.values())} including controllers, maximum queue time {waiting} ms, send time {sending} ms')

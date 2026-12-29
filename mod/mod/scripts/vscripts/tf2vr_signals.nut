@@ -442,9 +442,17 @@ void function TG_Monitor()
     local mapName = GetMapName()
     local timeline = mapName == "sp_hub_timeshift" || mapName == "sp_timeshift_spoke02"
     bool online = IsMultiplayer()
+    local xrEnabled = GetConVarInt( "tf2vr_truegear_openxr" )
+    TG_SetOpenXR( xrEnabled != 0 ? "on" : "off" )
     while ( true )
     {
         WaitFrame()
+        local requested = GetConVarInt( "tf2vr_truegear_openxr" )
+        if ( requested != xrEnabled )
+        {
+            xrEnabled = requested
+            TG_SetOpenXR( xrEnabled != 0 ? "on" : "off" )
+        }
         entity pilot = TG_Local()
         if ( pilot == null || !IsAlive( pilot ) )
         {

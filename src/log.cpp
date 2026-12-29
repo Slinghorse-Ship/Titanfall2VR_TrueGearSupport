@@ -39,7 +39,7 @@ void writeLog(fs::path folder) noexcept {
             }
             out.open(path,std::ios::trunc|std::ios::binary);
             if (!out) throw std::runtime_error("diagnostics unavailable");
-            out << "0 TrueGear 0.2.7 ms_since_start shake_only\n";
+            out << "0 TrueGear 0.2.8 ms_since_start shake_only\n";
         };
         rotate();
         auto flush = Clock::now()+250ms;

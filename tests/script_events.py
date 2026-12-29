@@ -34,16 +34,25 @@ def state_table(m):
         _, name, *value = field.split()
         fields.append(name+' = '+(value[-1] if value else 'null'))
     return '::'+m[2]+' <- {'+', '.join(fields)+'}'
-src = re.sub(r'struct\s*\{([^{}]+)\}\s*(tgClient|tgServer)', state_table, src)
+src = re.sub(r'struct\s*\{([^{}]+)\}\s*(tgClient|tgServer|tgMenu)', state_table, src)
 src = re.sub(r'#else.*?#endif', '', src, flags=re.S)
 src = re.sub(r'^(?:untyped|global function .*|#.*)$','',src,flags=re.M)
-src = re.sub(r'\b(?:void|string|float|entity) function ', 'function ', src)
-src = re.sub(r'\b(?:var|array<string>|array<entity>|entity|int|bool|float|vector|string) (\w+)(?=\s*[,\)])',r'\1',src)
-src = re.sub(r'\b(?:array<entity>|entity|int|bool|float|vector|string) (\w+) =', r'local \1 =', src)
+src = re.sub(r'\b(?:void|string|float|entity|bool) function ', 'function ', src)
+src = re.sub(r'\b(?:var|InputDef|array<string>|array<entity>|entity|int|bool|float|vector|string) (\w+)(?=\s*[,\)])',r'\1',src)
+src = re.sub(r'\b(?:var|array<entity>|entity|int|bool|float|vector|string) (\w+) =', r'local \1 =', src)
 src = src.replace('foreach ( entity ', 'foreach ( ').replace('thread TG_', 'TG_')
 src = src.replace('WaitFrame()', 'if (!MockFrame()) return')
+src = src.replace('int( Hud_GetScriptID( data.vguiElem ) )', 'Hud_GetScriptID( data.vguiElem )')
 frames=pathlib.Path('tests/frames.nut').read_text()
 setup=frames.split('\nTG_Observe()',1)[0]
+with tempfile.TemporaryDirectory() as work:
+    path=pathlib.Path(work)/'menu.nut'
+    path.write_text(src+'\n'+setup+'\n'+pathlib.Path('tests/menu.nut').read_text())
+    result=subprocess.run([sys.argv[1],str(path)],capture_output=True,text=True,timeout=10)
+    if result.returncode or 'verified menu' not in result.stdout:
+        print(result.stdout[-750:],result.stderr[-750:])
+        raise SystemExit(1)
+    print('OK menu')
 restore=pathlib.Path('tests/restore.nut').read_text()
 with tempfile.TemporaryDirectory() as work:
     path=pathlib.Path(work)/'session.nut'
