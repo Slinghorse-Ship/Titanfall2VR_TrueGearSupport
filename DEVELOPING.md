@@ -6,12 +6,10 @@ This branch is a test build. The standard CircuitLord catalog does not include T
 
 Install Python 3 and LLVM-MinGW for Windows x64, then run `sh build.sh`. The build fetches and verifies three pinned OpenXR headers.
 
-## Two installation paths
+## Packages
 
-- **Direct install or official catalog** — use `build/TrueGear/Titanfall2VR_truegear.zip` as-is. Its top-level folders are `mods` and `plugins`. Extract into `TF2VR` for manual installs. To uninstall a manual copy, remove only `TF2VR/mods/Titanfall2VR_truegear` and `TF2VR/plugins/Titanfall2VR_truegear.dll`. For an installer-managed copy, use the same installer to update or uninstall.
-- **Local catalog** — unpack `build/TrueGear-ROG.zip` outside the game. Open `Start-TrueGear.cmd`, select **Titanfall 2 VR → Addons → TrueGear Support** and install. Close CircuitLord and open the same launcher again. The launcher checks the installed DLLs and enables optional controller forwarding. The stock launcher supports the game effects without this extra OpenXR layer. The v4 catalog alone cannot set the process environment for that layer.
-
-The local kit has one launcher. Double-click `Start-TrueGear.cmd` for normal use. Run `Start-TrueGear.cmd -NoControllerHaptics` for game events only or `Start-TrueGear.cmd -Report` to read the current session without opening CircuitLord.
+- `build/TrueGear-Support.zip` contains the [CircuitLord launcher](README.md#installation) and addon. The launcher checks the installed files before enabling the Quest OpenXR layer.
+- `build/TrueGear/Titanfall2VR_truegear.zip` contains the `mods` and `plugins` folders CircuitLord extracts into `TF2VR`. Keep this archive intact for the catalog.
 
 ## CircuitLord submission
 

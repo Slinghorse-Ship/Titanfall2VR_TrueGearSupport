@@ -45,13 +45,17 @@ with zipfile.ZipFile(package) as z:
     assert len(z.namelist())==len(set(z.namelist()))
     assert set(z.namelist())=={dll,mod+'mod.json',mod+'Northstar-LICENSE.txt',xr,relay} | {
         mod+'mod/scripts/vscripts/'+s['Path'] for s in meta['Scripts']}
-with zipfile.ZipFile(kit.parent/'TrueGear-ROG.zip') as outer:
+with zipfile.ZipFile(kit.parent/'TrueGear-Support.zip') as outer:
+    docs = {'DANKE.md','PATTERNS.md','Northstar-LICENSE.txt','README.md'}
+    checksum = package.name+'.sha256'
+    files = docs | {'Start-TrueGear.ps1', package.name, checksum}
     assert outer.testzip() is None
-    assert [n for n in outer.namelist() if n.lower().endswith('.cmd')]==['Start-TrueGear.cmd']
-    for file in ('DANKE.md','DEVELOPING.md','PATTERNS.md','Northstar-LICENSE.txt','README.md','report.py'):
-        assert outer.read(file)==pathlib.Path(file).read_bytes()
-    assert not any(n.endswith(('.log','.json')) for n in outer.namelist())
-    assert outer.read(package.name)==package.read_bytes()
-    for path in pathlib.Path('installer').glob('Start-TrueGear*'):
-        assert outer.read(path.name).replace(b'\r\n',b'\n')==path.read_bytes().replace(b'\r\n',b'\n')
+    assert sorted(outer.namelist()) == ['Start-TrueGear.cmd'] + sorted('TrueGear/'+f for f in files)
+    for file in docs:
+        assert outer.read('TrueGear/'+file)==pathlib.Path(file).read_bytes()
+    assert outer.read('TrueGear/'+package.name)==package.read_bytes()
+    assert outer.read('TrueGear/'+checksum).decode().strip()==entry['sha256']
+    for name in ('Start-TrueGear.cmd', 'TrueGear/Start-TrueGear.ps1'):
+        path = pathlib.Path('installer')/pathlib.Path(name).name
+        assert outer.read(name).replace(b'\r\n',b'\n')==path.read_bytes().replace(b'\r\n',b'\n')
 print('Local manifest, SHA-256, DLL and scripts OK')

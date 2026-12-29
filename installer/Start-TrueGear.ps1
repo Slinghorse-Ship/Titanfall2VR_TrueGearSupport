@@ -1,16 +1,10 @@
 param(
     [string]$Installer,
     [string]$BaseManifest,
-    [switch]$ControllerHaptics = $true,
-    [switch]$NoControllerHaptics,
     [string]$Titanfall2Path,
     [switch]$PrepareOnly
 )
 $ErrorActionPreference = 'Stop'
-if ($NoControllerHaptics -and $PSBoundParameters.ContainsKey('ControllerHaptics') -and $ControllerHaptics) {
-    throw 'Choose either -ControllerHaptics or -NoControllerHaptics.'
-}
-$useController = $ControllerHaptics -and !$NoControllerHaptics
 $id = 'Titanfall2VR_truegear'
 $package = Get-Item -LiteralPath (Join-Path $PSScriptRoot "$id.zip")
 $hash = (Get-FileHash -LiteralPath $package.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -42,7 +36,7 @@ $path = Join-Path $PSScriptRoot 'truegear-manifest-v4.json'
 [IO.File]::WriteAllText($path, ($list | ConvertTo-Json -Depth 80), [Text.UTF8Encoding]::new($false))
 function Get-VerifiedControllerFolder([string]$GamePath) {
     if ($env:XR_API_LAYER_PATH -or $env:XR_ENABLE_API_LAYERS) {
-        throw 'OpenXR layer settings already exist. Use Start-TrueGear.cmd -NoControllerHaptics to keep them.'
+        throw 'An OpenXR layer is already configured. Your settings were left unchanged.'
     }
     if (!$GamePath -and $env:APPDATA) {
         $config = Join-Path $env:APPDATA 'BigWalkVRInstaller/settings.json'
@@ -77,14 +71,11 @@ function Get-VerifiedControllerFolder([string]$GamePath) {
     } finally { $archive.Dispose() }
     return $folder
 }
-$folder = $null
-if ($useController) {
-    $folder = Get-VerifiedControllerFolder $Titanfall2Path
-    if (!$folder) {
-        Write-Warning 'Setup only. Install or update TrueGear in CircuitLord, then close it and reopen Start-TrueGear.cmd before playing.'
-    }
-}
 if ($PrepareOnly) { Write-Output $path; return }
+$folder = Get-VerifiedControllerFolder $Titanfall2Path
+if (!$folder) {
+    Write-Warning 'After installing or updating TrueGear, close CircuitLord and run Start-TrueGear.cmd again before playing.'
+}
 if (!$Installer) {
     $Installer = Join-Path $env:LOCALAPPDATA 'Programs\CircuitLordVRModInstaller\CircuitLordVRModInstaller.exe'
 }
@@ -99,8 +90,7 @@ if ($folder) {
     $process.EnvironmentVariables['XR_API_LAYER_PATH'] = $folder
     $process.EnvironmentVariables['XR_ENABLE_API_LAYERS'] = 'XR_APILAYER_TF2VR_truegear'
 } else {
-    # The game launcher strips TF2VR_* variables. Keep the opt-out in this
-    # process tree even if an external OpenXR configuration loads our DLL.
+    # Block the layer during setup if an external loader picks it up.
     $process.EnvironmentVariables['TRUEGEAR_NO_CONTROLLER_HAPTICS'] = '1'
 }
 [void][Diagnostics.Process]::Start($process)

@@ -51,7 +51,7 @@ class ProfileTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 catalog.entry_for(path)
         with self.assertRaises(ValueError):
-            catalog.entry_for(root/'build'/'TrueGear-ROG.zip')
+            catalog.entry_for(root/'build'/'TrueGear-Support.zip')
 
 
 if __name__=='__main__':

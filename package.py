@@ -23,12 +23,13 @@ with zipfile.ZipFile(package,'w',zipfile.ZIP_DEFLATED) as z:
         z.write(f, 'mods/'+addon+'/'+f.relative_to(mod).as_posix())
 digest = kit/(package.name+'.sha256')
 digest.write_text(hashlib.sha256(package.read_bytes()).hexdigest()+'\n')
-with zipfile.ZipFile(kit.parent/'TrueGear-ROG.zip','w',zipfile.ZIP_DEFLATED) as z:
-    for f in [package, digest, root/'README.md', root/'DANKE.md', root/'DEVELOPING.md', root/'PATTERNS.md', root/'Northstar-LICENSE.txt', root/'report.py', *sorted((root/'installer').glob('Start-TrueGear*'))]:
-        if f.parent != kit:
-            data = f.read_bytes()
-            if f.suffix == '.cmd':
-                data = data.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
-            (kit/f.name).write_bytes(data)
-        z.write(kit/f.name,f.name)
+launcher = root/'installer'
+script = kit/'Start-TrueGear.ps1'
+script.write_bytes((launcher/script.name).read_bytes())
+cmd = (launcher/'Start-TrueGear.cmd').read_bytes().replace(b'\r\n', b'\n')
+with zipfile.ZipFile(kit.parent/'TrueGear-Support.zip','w',zipfile.ZIP_DEFLATED) as z:
+    z.writestr('Start-TrueGear.cmd', cmd.replace(b'\n', b'\r\n'))
+    for f in [package, digest, script, root/'README.md', root/'DANKE.md',
+              root/'PATTERNS.md', root/'Northstar-LICENSE.txt']:
+        z.write(f, 'TrueGear/'+f.name)
 print(package, digest.read_text().strip())

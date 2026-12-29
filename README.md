@@ -6,15 +6,17 @@ TrueGear vest support for [CircuitLord’s Titanfall 2 VR mod](https://github.co
 
 - Titanfall 2 VR installed through CircuitLord on Windows 64-bit.
 - [TrueGear Player](https://truegear.cn/) installed and running, with your TrueGear devices connected.
+- [PowerShell 7](https://aka.ms/powershell) or Windows PowerShell with permission to run local scripts.
 
 Vibration only.
 
 ## Installation
 
-1. Close the game and extract **Titanfall2VR_truegear.zip** into the `TF2VR` folder inside your Titanfall 2 game folder. Merge the `mods` and `plugins` folders when prompted.
-2. Open CircuitLord and select **Launch in VR**.
+1. Close the game and CircuitLord. Extract **TrueGear-Support.zip** outside the game folder.
+2. Run `Start-TrueGear.cmd` and select **Titanfall 2 VR → Addons → TrueGear Support → Install**.
+3. Close CircuitLord. Run `Start-TrueGear.cmd` again and select **Launch in VR**.
 
-For optional Quest controller feedback, open CircuitLord with `Start-TrueGear.cmd` from the separate launcher kit.
+Use this launcher each time you play for Quest controller feedback.
 
 ## What you’ll feel
 
