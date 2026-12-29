@@ -1,6 +1,6 @@
 # Packaging TrueGear Support
 
-The current release is a preview. The standard CircuitLord catalog does not include TrueGear. GitHub’s **Download ZIP** gives you the source code. If you already have the launcher kit, follow the [installation steps](README.md#installation).
+Download [TrueGear-Support.zip](https://github.com/Slinghorse-Ship/Titanfall2VR_TrueGearSupport/releases/latest/download/TrueGear-Support.zip) from the latest release. The starter adds TrueGear to CircuitLord locally. GitHub’s **Download ZIP** gives you the source code. If you already have the launcher kit, follow the [installation steps](README.md#installation).
 
 ## Build on Linux
 
@@ -20,6 +20,8 @@ python3 installer/catalog_patch.py /path/to/manifest-v4.json build/TrueGear/Tita
 ```
 
 This only writes a proposed diff. Before submitting it, publish the reviewed ZIP as `Titanfall2VR_truegear.zip` on the matching `v<version>` release of this repository. Download that asset and rerun the command with the downloaded file. Only submit if the patches match and testing on the target hardware has passed. Use a fresh output filename for each run. The installer will list TrueGear by default once the maintainer accepts and ships the catalog entry.
+
+The catalog entry handles installation and updates. Controller forwarding also needs the OpenXR layer at launch. On Windows, the starter sets `XR_API_LAYER_PATH` and `XR_ENABLE_API_LAYERS` for the process it starts. To support direct launch from the standard installer, [CircuitLord’s VR command](https://github.com/CircuitLord/CircuitLordVRModInstaller/blob/main/src/titanfall.rs) would need to enable the verified layer for Titanfall 2 VR when this addon is installed. No system-wide layer registration is required.
 
 ## Tests
 
@@ -43,6 +45,7 @@ Each line starts with milliseconds since plugin startup. The log rotates at abou
 | --- | --- |
 | `vm_bound`, `client_start`, `campaign_start` | Native functions registered and scripts started |
 | `xr_bound active=1`, `xr` | Controller layer attached and vibration observed. Hand masks are 1 for left, 2 for right and 3 for both or unspecified |
+| `xr_setting enabled=0` or `1` | The client disabled or enabled controller forwarding when gameplay started or resumed. The log records state changes, not individual menu clicks. |
 | `probe`, `event` | Observed game state and the named effect it triggered |
 | `drop`, `stop`, `disconnect`, `trace_overflow` | Skipped events, queue resets, connection loss or missing log lines |
 | `Shake sent` | A message reached the local socket. The vest does not confirm playback here |
