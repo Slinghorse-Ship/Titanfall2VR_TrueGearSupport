@@ -1,0 +1,441 @@
+untyped
+global function TG_Observe
+
+void function TG_Observe()
+{
+#if TF2VR_TRUEGEAR
+    TG_Log( "client_start map=" + GetMapName() )
+    for ( int id = -1; id < 512; id++ )
+        AddLocalPlayerTookDamageCallback( id, TG_Damage )
+    AddCreateCallback( "npc_titan", TG_WatchTitan )
+    AddCreateCallback( "grenade", TG_WatchGrenade )
+    thread TG_Monitor()
+#else
+    printt( "TrueGear Support plugin missing" )
+#endif
+}
+
+#if TF2VR_TRUEGEAR
+entity function TG_Local()
+{
+    entity p = GetLocalClientPlayer()
+    if ( !IsValid( p ) || GetLocalViewPlayer() != p || IsWatchingKillReplay() || IsWatchingSpecReplay() )
+        return null
+    return p
+}
+
+void function TG_Cue( string key )
+{
+    TG_Play( key, 1.0, 0.0, 0.0 )
+}
+
+float function TG_Direction( entity p, vector origin )
+{
+    vector delta = origin - p.CameraPosition()
+    if ( delta.x * delta.x + delta.y * delta.y < 1.0 )
+        return 0.0
+    return VectorToAngles( delta ).y - p.EyeAngles().y
+}
+
+string function TG_ClassifyDamage( float amount, int flags, int cause, bool titan )
+{
+    if ( amount <= 0.0 )
+        return ""
+    if ( ( flags & DF_EXPLOSION ) != 0 )
+        return "explosion"
+    if ( ( flags & DF_SHIELD_DAMAGE ) != 0 )
+        return "shield_damage"
+    if ( titan )
+        return "titan_hit"
+    if ( cause != eDamageSourceId.fall && ( flags & ( DF_IMPACT | DF_MELEE | DF_BULLET | DF_SHOTGUN ) ) != 0 )
+        return "body_hit"
+    return "impact"
+}
+
+void function TG_Damage( float amount, vector origin, int flags, int cause, entity attacker )
+{
+    entity p = TG_Local()
+    if ( p == null )
+        return
+    string kind = TG_ClassifyDamage( amount, flags, cause, p.IsTitan() )
+    TG_Log( "damage source=" + cause + " flags=" + flags + " amount=" + amount )
+    if ( kind != "" )
+        TG_Play( kind, 1.0, TG_Direction( p, origin ), 0.0 )
+}
+
+// Each monitor owns its state. Missing frames, replays and changing the
+// local entity reset the baseline instead of replaying counter differences.
+function TG_Changed( state, key, value )
+{
+    if ( !(key in state) )
+    {
+        state[key] <- value
+        return false
+    }
+    if ( state[key] == value )
+        return false
+    state[key] = value
+    return true
+}
+
+function TG_Due( state, key, now, spacing )
+{
+    if ( key in state && now < state[key] )
+        return false
+    state[key] <- now + spacing
+    return true
+}
+
+function TG_Rising( state, key, n )
+{
+    if ( !(key in state) )
+    {
+        state[key] <- n
+        return false
+    }
+    local old = state[key]
+    if ( n == old )
+        return false
+    state[key] = n
+    TG_Log( "counter " + key + " from=" + old + " to=" + n )
+    return n > old
+}
+
+function TG_Inventory( s, side, now )
+{
+    if ( TG_Rising( s, "draw", GetConVarInt( "tf2vr_gun_ack" ) ) )
+    {
+        local slot = GetConVarInt( "tf2vr_gun_slot" )
+        TG_Cue( (slot == 0 ? "draw_primary_" : "draw_secondary_") + side )
+    }
+    if ( TG_Rising( s, "take", GetConVarInt( "tf2vr_grenade_ack" ) ) )
+        TG_Cue( "grenade_take" )
+    if ( TG_Rising( s, "throw_ticket", GetConVarInt( "tf2vr_projectile_ticket" ) ) )
+        TG_Cue( "grenade_throw" )
+    if ( TG_Rising( s, "release", GetConVarInt( "tf2vr_reload_magazine_out" ) ) )
+        TG_Cue( "reload_magazine_out_" + side )
+    TG_Rising( s, "ejections", GetConVarInt( "tf2vr_reload_ejections" ) )
+    if ( TG_Rising( s, "rack", GetConVarInt( "tf2vr_reload_rounds" ) ) )
+    {
+        s.rackTime <- now
+        TG_Cue( "reload_rack_" + side )
+    }
+}
+
+string function TG_Kick( string id )
+{
+    if ( id.find( "shotgun" ) != null || id == "mp_weapon_mastiff" )
+        return "recoil_shotgun_"
+    if ( id == "mp_weapon_autopistol" || id.find( "smg" ) != null || id.find( "rspn101" ) != null
+         || id == "mp_weapon_car" || id == "mp_weapon_r97" || id == "mp_weapon_vinson"
+         || id == "mp_weapon_hemlok" || id == "mp_weapon_lmg" || id == "mp_weapon_lstar" || id == "mp_weapon_esaw" )
+        return "recoil_automatic_"
+    if ( id.find( "pistol" ) != null || id.find( "wingman" ) != null )
+        return "recoil_pistol_"
+    if ( id.find( "launcher" ) != null || id.find( "sniper" ) != null || id == "mp_weapon_dmr"
+         || id == "mp_weapon_defender" || id == "mp_weapon_doubletake" || id == "mp_weapon_epg"
+         || id == "mp_weapon_smr" || id == "mp_weapon_softball" || id == "mp_weapon_mgl" || id == "mp_weapon_pulse_lmg" )
+        return "recoil_heavy_"
+    return "recoil_rifle_"
+}
+
+function TG_Weapon( s, p, weapon, side, now )
+{
+    if ( !IsValid( weapon ) )
+    {
+        s.gun <- null
+        return
+    }
+    local id = weapon.GetWeaponClassName()
+    local ammo = weapon.GetWeaponPrimaryClipCount()
+    local gate = weapon.GetNextAttackAllowedTime()
+    local titan = p.IsTitan()
+    if ( !("gun" in s) || s.gun != weapon )
+    {
+        s.gun <- weapon
+        s.ammo <- ammo
+        s.gate <- gate
+        s.loading <- false
+        TG_Log( "weapon " + id + " side=" + side + " clip=" + ammo )
+    }
+    local spent = s.ammo - ammo
+    local advanced = gate > s.gate + 0.001 && gate > now
+    s.ammo = ammo
+    s.gate = gate
+    if ( spent != 0 )
+        TG_Log( "ammo " + id + " spent=" + spent )
+    if ( id.find( "mp_titancore_" ) == 0 || id.find( "mp_titanability_" ) == 0 )
+        return
+    if ( !titan && id.find( "mp_weapon_" ) != 0 )
+        return
+    if ( !titan && spent < 0 && id != "mp_weapon_lstar" )
+        TG_Cue( "reload_magazine_in_" + side )
+    local rail = id == "mp_titanweapon_sniper"
+    local chargingGun = rail || id == "mp_weapon_defender"
+    local shot = spent > 0
+    if ( chargingGun )
+    {
+        local fraction = weapon.GetWeaponChargeFraction()
+        local held = rail ? weapon.IsWeaponInAds() : p.IsInputCommandHeld( IN_ATTACK )
+        shot = shot || (s.loading && advanced && p.IsInputCommandHeld( IN_ATTACK ))
+        if ( !shot && held && fraction > 0.0 && TG_Due( s, "chargeAt", now, 0.10 ) )
+            TG_Play( rail ? "charge_railgun" : "charge_rifle_" + side, fraction, 0.0, 0.0 )
+        s.loading = held && fraction > 0.0
+    }
+    else if ( (id == "mp_weapon_lstar" || titan) && advanced && p.IsInputCommandHeld( IN_ATTACK ) )
+        shot = true
+    if ( !shot || ("rackTime" in s && now - s.rackTime < 0.12) )
+        return
+    if ( titan )
+        TG_Cue( "recoil_titan" )
+    else
+        TG_Cue( TG_Kick( id ) + side )
+}
+
+function TG_Ability( id, center )
+{
+    if ( id.find( "vortex_shield" ) != null || id == "mp_titanability_particle_wall"
+         || id == "mp_titanability_gun_shield" || id == "mp_titanweapon_heat_shield" )
+        return "titan_shield_start"
+    if ( id == "mp_titanweapon_shoulder_rockets" || id == "mp_titanweapon_homing_rockets"
+         || id == "mp_titanweapon_salvo_rockets" || id == "mp_titanweapon_dumbfire_rockets" )
+        return "recoil_titan_rockets"
+    return center ? "titan_tactical" : ""
+}
+
+function TG_Titan( s, p, active, now )
+{
+    local soul = p.GetTitanSoul()
+    if ( IsValid( soul ) )
+    {
+        local ready = IsCoreChargeAvailable( p, soul )
+        if ( TG_Changed( s, "ready", ready ) && ready )
+            TG_Cue( "titan_core_ready" )
+        local firing = SoulTitanCore_GetExpireTime( soul ) > now
+        if ( TG_Changed( s, "core", firing ) && firing )
+            TG_Cue( "titan_core_active" )
+    }
+    local core = p.GetOffhandWeapon( OFFHAND_EQUIPMENT )
+    if ( IsValid( core ) )
+    {
+        local charge = core.GetWeaponChargeFraction()
+        if ( charge > 0.0 && charge < 1.0 && TG_Due( s, "coreAt", now, 0.20 ) )
+            TG_Play( "titan_core_charge", charge, 0.0, 0.0 )
+    }
+    if ( IsValid( active ) )
+    {
+        local name = active.GetWeaponClassName()
+        if ( name == "mp_titanweapon_flightcore_rockets" && TG_Due( s, "flightAt", now, 0.30 ) )
+            TG_Cue( "titan_flight" )
+        if ( name == "mp_titancore_laser_cannon" && TG_Due( s, "laserAt", now, 0.24 ) )
+            TG_Cue( "titan_laser" )
+    }
+    local striking = p.PlayerMelee_IsAttackActive()
+    if ( TG_Changed( s, "melee", striking ) && striking )
+        TG_Cue( "titan_melee" )
+    local center = p.GetOffhandWeapon( OFFHAND_TITAN_CENTER )
+    foreach ( offhand in p.GetOffhandWeapons() )
+    {
+        if ( !IsValid( offhand ) )
+            continue
+        local id = offhand.GetWeaponClassName()
+        local clip = offhand.GetWeaponPrimaryClipCount()
+        local next = offhand.GetNextAttackAllowedTime()
+        local selected = offhand == active
+        local cue = TG_Ability( id, offhand == center )
+        if ( !(id in s) || s[id].weapon != offhand )
+        {
+            s[id] <- {weapon=offhand, ammo=clip, gate=next, selected=selected}
+            TG_Log( "equipment " + id + " mapped=" + cue )
+            continue
+        }
+        local prev = s[id]
+        local use = (selected && !prev.selected) || clip < prev.ammo || (next > now && prev.gate <= now)
+        prev.ammo = clip
+        prev.gate = next
+        prev.selected = selected
+        if ( use && TG_Due( prev, "useAt", now, 0.20 ) )
+        {
+            TG_Log( "ability " + id + " mapped=" + cue )
+            if ( cue != "" )
+                TG_Cue( cue )
+        }
+    }
+}
+
+function TG_Stride( s, actor, v, now )
+{
+    local phase = actor.GetCycle() >= 0.5
+    local edge = TG_Changed( s, "stride", phase )
+    return edge && v.x*v.x + v.y*v.y > 8100.0 && actor.IsOnGround() && TG_Due( s, "stepAt", now, 0.22 )
+}
+
+function TG_Motion( s, p, now )
+{
+    local v = p.GetVelocity()
+    local pos = p.GetOrigin()
+    local ground = p.IsOnGround()
+    local wall = p.IsWallRunning()
+    local rope = p.IsZiplining()
+    local ledge = p.IsTraversing()
+    if ( TG_Changed( s, "wall", wall ) )
+        TG_Cue( wall ? "begin_wallrun" : "end_wallrun" )
+    if ( TG_Changed( s, "line", rope ) && rope )
+        TG_Cue( "zipline" )
+    if ( TG_Changed( s, "mantle", ledge ) && ledge )
+        TG_Cue( "player_mantle" )
+    if ( "vz" in s )
+    {
+        local delta = pos - s.pos
+        if ( s.timeMap && (delta.x*delta.x + delta.y*delta.y + delta.z*delta.z) > 4000000.0 )
+        {
+            TG_Log( "displacement time_map" )
+            if ( s.vz > -600.0 )
+                TG_Cue( "timeshift" )
+        }
+        else if ( !p.IsTitan() && !ledge && !rope && !wall )
+        {
+            if ( !ground && v.z > 130.0 && v.z - s.vz > 110.0 && TG_Due( s, "jumpAt", now, 0.14 ) )
+                TG_Cue( "player_jump" )
+            if ( ground && !s.ground && s.vz < -90.0 )
+                TG_Cue( "player_land" )
+        }
+    }
+    if ( p.IsTitan() && TG_Stride( s, p, v, now ) )
+        TG_Cue( "titan_footstep" )
+    s.vz <- v.z
+    s.ground <- ground
+    s.pos <- pos
+}
+
+function TG_Vitals( s, p, now )
+{
+    local hp = p.GetHealth()
+    local shield = p.GetShieldHealth()
+    if ( "hp" in s && hp != s.hp )
+    {
+        TG_Log( "health from=" + s.hp + " to=" + hp )
+        if ( hp > s.hp && TG_Due( s, "healAt", now, 1.6 ) )
+            TG_Cue( "healing" )
+    }
+    if ( "shield" in s && shield < s.shield )
+    {
+        TG_Log( "shield from=" + s.shield + " to=" + shield )
+        TG_Cue( "shield_damage" )
+    }
+    if ( hp > 0 && hp * 3 <= p.GetMaxHealth() && TG_Due( s, "beatAt", now, 0.82 ) )
+        TG_Cue( "heartbeat" )
+    s.hp <- hp
+    s.shield <- shield
+}
+
+void function TG_Monitor()
+{
+    local state = null
+    local mapName = GetMapName()
+    local timeline = mapName == "sp_hub_timeshift" || mapName == "sp_timeshift_spoke02"
+    local online = IsMultiplayer()
+    while ( true )
+    {
+        WaitFrame()
+        local pilot = TG_Local()
+        if ( pilot == null || !IsAlive( pilot ) )
+        {
+            if ( state != null )
+            {
+                TG_Log( pilot == null ? "view_lost" : "not_alive" )
+                if ( online && pilot != null && state.pilot == pilot )
+                    TG_Cue( "player_killed" )
+                state = null
+            }
+            continue
+        }
+        local now = Time()
+        local titan = pilot.IsTitan()
+        if ( state == null || state.pilot != pilot || state.titan != titan || now - state.last > 0.5 || now < state.last )
+        {
+            if ( state == null || state.pilot != pilot )
+                TG_Cue( "player_spawned" )
+            else if ( state.titan != titan )
+                TG_Cue( titan ? "player_enter_titan" : "player_exit_titan" )
+            TG_Log( "baseline titan=" + titan )
+            state = { pilot=pilot, titan=titan, last=now, timeMap=timeline }
+        }
+        state.last = now
+        local side = TF2VR_WeaponHand() == 0 ? "l" : "r"
+        local weapon = pilot.GetActiveWeapon()
+        TG_Vitals( state, pilot, now )
+        TG_Motion( state, pilot, now )
+        if ( !titan )
+            TG_Inventory( state, side, now )
+        else
+            TG_Titan( state, pilot, weapon, now )
+        TG_Weapon( state, pilot, weapon, side, now )
+    }
+}
+
+void function TG_WatchTitan( entity npc )
+{
+    thread TG_Nearby( npc )
+}
+
+void function TG_Nearby( entity npc )
+{
+    local gait = {}
+    local falling = 0.0
+    while ( IsValid( npc ) )
+    {
+        WaitFrame()
+        if ( !IsValid( npc ) || !IsAlive( npc ) )
+            continue
+        local p = TG_Local()
+        if ( p == null || !IsAlive( p ) )
+            continue
+        local origin = npc.GetOrigin()
+        local distance = Distance( origin, p.GetOrigin() )
+        local now = Time()
+        local v = npc.GetVelocity()
+        if ( v.z < -620.0 )
+        {
+            if ( falling == 0.0 )
+                falling = now
+        }
+        else if ( falling != 0.0 && v.z > -100.0 )
+        {
+            if ( now - falling > 0.12 && distance < 3600.0 )
+                TG_Play( "titanfall", 1.0 - distance/4500.0, TG_Direction( p, origin ), -0.5 )
+            falling = 0.0
+        }
+        if ( npc.GetTeam() != p.GetTeam() && distance < 1800.0 && TG_Stride( gait, npc, v, now ) )
+        {
+            TG_Log( "enemy_step range=" + distance )
+            TG_Play( "enemy_footstep", 1.0 - distance/2250.0, TG_Direction( p, origin ), -0.5 )
+        }
+    }
+}
+
+void function TG_WatchGrenade( entity grenade )
+{
+    if ( IsValid( grenade ) )
+        thread TG_Blast( grenade )
+}
+
+void function TG_Blast( entity grenade )
+{
+    local id = grenade.ProjectileGetWeaponClassName()
+    local born = Time()
+    local end = grenade.GetOrigin()
+    while ( IsValid( grenade ) )
+    {
+        end = grenade.GetOrigin()
+        WaitFrame()
+    }
+    local p = TG_Local()
+    if ( p == null || !IsAlive( p ) )
+        return
+    local dist = Distance( end, p.GetOrigin() )
+    TG_Log( "projectile_end " + id + " range=" + dist )
+    if ( dist < 900.0 && Time() - born > 0.12 && (id.find( "frag" ) != null || id.find( "satchel" ) != null) )
+        TG_Play( "explosion", 1.0 - dist/1100.0, TG_Direction( p, end ), 0.0 )
+}
+#endif

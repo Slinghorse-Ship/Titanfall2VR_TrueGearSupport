@@ -1,0 +1,12 @@
+{
+  "Name": "Titanfall2VR_truegear",
+  "Version": "0.2.0",
+  "Description": "TrueGear Support for Titanfall 2 VR",
+  "LoadPriority": 3,
+  "RequiredOnClient": false,
+  "PluginDependencies": ["TF2VR_TRUEGEAR"],
+  "Scripts": [
+    {"Path":"tf2vr_signals.nut","RunOn":"CLIENT","ClientCallback":{"After":"TG_Observe"}},
+    {"Path":"tf2vr_campaign.nut","RunOn":"SERVER && SP","ServerCallback":{"After":"TG_Campaign"}}
+  ]
+}

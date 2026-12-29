@@ -1,0 +1,120 @@
+#include "haptics.h"
+#include "effects.h"
+#include "player.h"
+#include <cassert>
+using namespace std::chrono_literals;
+namespace logging {
+void Warn(const char*,...) {}
+void Info(const char*,...) {}
+}
+template<class F> void until(F ready) {
+    for (int i=0;i<3000 && !ready();++i) std::this_thread::sleep_for(1ms);
+    assert(ready());
+}
+int main(int argc, char** argv) {
+    using namespace feedback;
+    for (int i=1;i<argc;++i) {
+        const std::string key = argv[i];
+        for (auto gain : {.001f, .2f, .5f, 1.f, 2.f, 100.f}) {
+            for (float duration : {.001f,.5f,1.f,1.5f,100.f}) {
+                auto pattern = tg::map(key,gain,duration,0,0);
+                assert(tg::peak(pattern)>=14);
+                assert(key=="body_hit" ? tg::peak(pattern)==100 : tg::peak(pattern)<=90);
+                assert(!tg::message(pattern,key).empty());
+            }
+        }
+        auto msg=tg::message(tg::map(argv[i],1,1,0,0),argv[i]);
+        assert(!msg.empty());
+        std::cout << msg << '\n';
+    }
+    for (int bad : {-1,20,50,99,120})
+        assert(tg::message({{0,55,50,{0}},{60,111,40,{bad}}},"impact").empty());
+    assert(tg::message({{0,201,70,{0}}},"impact").empty());
+    assert(tg::message({{0,55,70,{0}},{50,95,60,{1}}},"impact").empty());
+    assert(tg::message({{0,55,70,{0}},{55,55,60,{1}}},"impact").empty());
+    assert(tg::message({{0,55,70,{0,0}}},"impact").empty());
+    assert(tg::message({{0,100,13,{0}}},"impact").empty());
+    assert(tg::message({{0,100,100,{0}}},"controller_l").empty());
+    assert(tg::message({{0,100,100,{0}}},"impact").empty());
+    assert(!tg::message({{0,100,100,{0}}},"body_hit").empty());
+    assert(tg::message({{0,100,101,{0}}},"body_hit").empty());
+    for (auto key : {"titan_unknown","draw_void_l","bad","reload_","recoil_fake_r"})
+        assert(tg::map(key,1,1,0,0).empty());
+    for (auto key : {"body_hit","impact","shield_damage","titan_hit","heartbeat","explosion"}) {
+        assert(tg::map(key,0,1,0,0).empty());
+        assert(tg::map(key,-1,1,0,0).empty());
+    }
+    assert(tg::map("enemy_footstep",.2f,1,0,0).front().strength==14);
+    assert(tg::map("enemy_footstep",.6f,1,0,0).front().strength==42);
+    assert(tg::map("explosion",.2f,1,0,0).front().strength==16);
+    assert(tg::map("explosion",.5f,1,0,0).front().strength==40);
+    for (auto key : {"charge_rifle_l","charge_rifle_r","charge_railgun"}) {
+        assert(tg::map(key,0,1,0,0).empty());
+        for (auto fraction : {.001f,.25f,.5f,.75f,1.f,1.1f}) {
+            auto charge = tg::map(key,fraction,1,0,0);
+            assert(tg::peak(charge)==14+std::round(66*std::min(fraction,1.f)));
+            assert(charge.back().end==80);
+        }
+    }
+    auto front=tg::map("impact",1,1,0,0);
+    auto back=tg::map("impact",1,1,180,0);
+    assert(tg::message(front,"impact")!=tg::message(back,"impact"));
+    assert(tg::message(front,"bad-name").empty());
+    // Clockwise on the back of a drawing is ambiguous. Check the actual
+    // wearer-relative pairs independently for every sector and row.
+    const std::vector<int> pairs[] = {{2,1},{1,0},{0,100},{100,101},
+                                      {101,102},{102,103},{103,3},{3,2}};
+    for (int row=0; row<5; ++row) {
+        for (int sector=0; sector<8; ++sector) {
+            auto expected = pairs[sector];
+            for (int& motor : expected) motor += row*4;
+            for (int turn : {-360,0,360}) {
+                auto p = tg::map("impact",1,1,45*sector+turn,(2-row)*.25f);
+                for (auto& t : p) assert(t.motors==expected);
+                assert(tg::map("body_hit",1,1,45*sector+turn,(2-row)*.25f).front().motors==expected);
+            }
+            for (auto key : {"explosion", "titanfall", "enemy_footstep"}) {
+                auto p = tg::map(key,1,1,45*sector,(2-row)*.25f);
+                assert(p.front().motors.size()==4 && p.front().motors[1]==expected[0] && p.front().motors[2]==expected[1]);
+                assert(!tg::message(p,key).empty());
+            }
+        }
+    }
+    auto stomp = tg::map("enemy_footstep",1,1,180,-.5f);
+    assert(tg::peak(stomp)==70 && stomp.back().end==105);
+    assert(stomp.front().motors==std::vector<int>({116,117,118,119}));
+    StartPlayer();
+    until([]{return attempts>=1;});
+    assert(!Submit("heartbeat"));
+    available=true;
+    until(Online);
+    assert(!Submit(nullptr));
+    assert(!Submit("impact",0));
+    assert(!Submit("impact",1,NAN));
+    assert(!Submit("impact",1,INFINITY));
+    blocked=true;
+    assert(Submit("IMPACT",10,180,.5f));
+    until([]{return sends==1;});
+    for (int i=0;i<50;++i) assert(Submit("heartbeat"));
+    ClearPending();
+    blocked=false;
+    std::this_thread::sleep_for(40ms);
+    assert(sends==1);
+    closed=true;
+    until([]{return !Online();});
+    assert(!Submit("heartbeat"));
+    until(Online);
+    fail=true;
+    assert(Submit("explosion"));
+    until([]{return !Online();});
+    fail=false;
+    until(Online);
+    assert(sends==2);
+    blocked=true;
+    assert(Submit("reload_magazine_in_l"));
+    until([]{return sends==3;});
+    assert(!ClosePlayer());
+    assert(!Submit("heartbeat"));
+    blocked=false;
+    assert(ClosePlayer() && ClosePlayer());
+}

@@ -1,0 +1,58 @@
+# Packaging TrueGear Support
+
+This branch is a test build. The standard CircuitLord catalog does not include TrueGear. GitHub’s **Download ZIP** gives you the source code. If you already have the launcher kit, follow the [installation steps](README.md#installation).
+
+## Build on Linux
+
+Install Python 3 and LLVM-MinGW for Windows x64, then run `sh build.sh`. The build fetches and verifies three pinned OpenXR headers.
+
+## Two installation paths
+
+- **Direct install or official catalog** — use `build/TrueGear/Titanfall2VR_truegear.zip` as-is. Its top-level folders are `mods` and `plugins`. Extract into `TF2VR` for manual installs. To uninstall a manual copy, remove only `TF2VR/mods/Titanfall2VR_truegear` and `TF2VR/plugins/Titanfall2VR_truegear.dll`. For an installer-managed copy, use the same installer to update or uninstall.
+- **Local catalog** — unpack `build/TrueGear-ROG.zip` outside the game. Open `Start-TrueGear.cmd`, select **Titanfall 2 VR → Addons → TrueGear Support** and install. Close CircuitLord and open the same launcher again. The launcher checks the installed DLLs and enables optional controller forwarding. The stock launcher supports the game effects without this extra OpenXR layer. The v4 catalog alone cannot set the process environment for that layer.
+
+## CircuitLord submission
+
+The catalog belongs to [CircuitLord](https://github.com/CircuitLord/CircuitLordVRModInstaller). Keep the addon ZIP separate from the launcher kit. Use the exact release asset to prepare a patch against a fresh copy of the official `manifest-v4.json`.
+
+```sh
+python3 installer/catalog_patch.py /path/to/manifest-v4.json build/TrueGear/Titanfall2VR_truegear.zip build/truegear.patch
+```
+
+This only writes a proposed diff. Before submitting it, publish the reviewed ZIP as `Titanfall2VR_truegear.zip` on the matching `v<version>` release of this repository. Download that asset and rerun the command with the downloaded file. Only submit if the patches match and testing on the target hardware has passed. Use a fresh output filename for each run. The installer will list TrueGear by default once the maintainer accepts and ships the catalog entry.
+
+## Tests
+
+Use g++, the OpenXR loader, PowerShell 7 and [Squirrel 3.2](https://github.com/albertodemichelis/squirrel/tree/v3.2).
+
+```sh
+SQ=/path/to/sq sh verify.sh
+python3 tests/launcher.py
+pwsh -NoProfile -File build/TrueGear/Start-TrueGear.ps1 -PrepareOnly
+python3 tests/package_check.py
+python3 tests/profile.py
+```
+
+For offline testing, append `-BaseManifest /path/to/manifest-v4.json` to the PowerShell command. The tests use simulated game frames, a fake Player, a test OpenXR runtime and a mock installer. They cannot verify the game’s script compiler or how the vest feels. Check the version-specific Northstar bindings after game updates.
+
+## Reading the log
+
+Each line starts with milliseconds since plugin startup. The log rotates at about 8 MiB or on restart. The previous file is `previous.log` beside `session.log`. Set `TRUEGEAR_TRACE=0` before launch to keep only the header and warnings.
+
+| Entry | Meaning |
+| --- | --- |
+| `vm_bound`, `client_start`, `campaign_start` | Native functions registered and scripts started |
+| `xr_bound active=1`, `xr` | Controller layer attached and vibration observed. Hand masks are 1 for left, 2 for right and 3 for both or unspecified |
+| `probe`, `event` | Observed game state and the named effect it triggered |
+| `drop`, `stop`, `disconnect`, `trace_overflow` | Skipped events, queue resets, connection loss or missing log lines |
+| `Shake sent` | A message reached the local socket. The vest does not confirm playback here |
+
+The report highlights events within 200 ms of controller feedback. Timing alone cannot establish what triggered a pulse. If the log is missing, check `TF2VR/logs` for plugin or script errors.
+
+## Timing
+
+The adapter sends up to three Shake tracks per message to `ws://127.0.0.1:18233/v1/tact/`. A pattern lasts at most 200 ms. The queue holds 32 game events and discards requests older than 100 ms. A reset clears pending requests. Pulses already sent can finish.
+
+The OpenXR layer combines hands for 30 ms. A named effect takes priority and suppresses controller feedback for at least 95 ms. Forwarded controller pulses have a 180 ms cooldown. Menu vibrations can also reach the vest.
+
+Campaign callbacks cover quick resets, dodging, grenade storage, time-shift charging and loss of your Titan. Footsteps, Titan landings, nearby explosions and timeline changes are estimates. Multiple shots in one frame may register as one.

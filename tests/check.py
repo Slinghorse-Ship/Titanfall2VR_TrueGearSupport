@@ -1,0 +1,169 @@
+"""Inspect actual Player payloads from the mock worker, without a headset or vest."""
+import base64, json, pathlib, re, subprocess, sys
+from collections import defaultdict
+
+source = '\n'.join(p.read_text(encoding="utf-8") for p in pathlib.Path('mod').rglob('*.nut'))
+events = sorted(set(re.findall(r"\| `([a-z_]+)` \|", pathlib.Path("PATTERNS.md").read_text(encoding="utf-8"))))
+for key in events:
+    literal = key[:-1] if key.endswith(('_l','_r')) else key
+    assert '"'+literal+'"' in source, key
+assert 'BH_' not in source and 'PT_' not in source
+assert len(events)==61, events
+
+
+def decode(raw):
+    envelope = json.loads(raw)
+    assert envelope['Method']=='play_no_registered'
+    body = json.loads(base64.b64decode(envelope['Body'],validate=True))
+    assert body['keep']=='False' and body['name']==body['uuid']
+    assert 1 <= len(body['tracks']) <= 3
+    previous = 0
+    for track in body['tracks']:
+        assert track['action_type']=='Shake' and track['intensity_mode']=='Const'
+        assert 14 <= track['start_intensity']==track['end_intensity'] <=100
+        assert previous <= track['start_time'] < track['end_time'] <=200
+        previous = track['end_time']
+        motors = track['index']
+        assert 1<=len(motors)==len(set(motors))<=8
+        assert all(0<=i<=19 or 100<=i<=119 for i in motors)
+    assert body['tracks'][0]['start_time']==0
+    return body['uuid'],body['tracks']
+
+
+def signature(tracks, include_level=True):
+    # Compare motor sets for every ms, irrespective of IDs, array order,
+    # and equivalent splits into adjacent tracks. Preserve silent gaps.
+    frames = [None] * 200
+    for t in tracks:
+        signal = (frozenset(t['index']), t['start_intensity'] if include_level else None)
+        for ms in range(t['start_time'], t['end_time']):
+            frames[ms] = signal
+    return tuple(frames)
+
+
+def collisions(all_events, include_level):
+    groups = defaultdict(list)
+    for name,tracks in all_events.items():
+        groups[signature(tracks,include_level)].append(name)
+    return [names for names in groups.values() if len(names)>1]
+
+
+lines = subprocess.check_output([str(pathlib.Path('build')/'test'), *events]).splitlines()
+assert len(lines) == len(events)+2
+by_event = {}
+ids = set()
+for key,raw in zip(events,lines):
+    uid,tracks = decode(raw)
+    assert uid.startswith('TF2VR_'+key+'_') and uid not in ids
+    ids.add(uid)
+    by_event[key] = tracks
+    assert max(t['start_intensity'] for t in tracks) <= (100 if key=='body_hit' else 90)
+assert decode(lines[-2])[1][-1]['end_time']==110
+assert decode(lines[-2])[1][0]['index']==[101,102]
+assert decode(lines[-1])[1]==by_event['reload_magazine_in_l']  # one request through worker
+exact = collisions(by_event,True)
+shape = collisions(by_event,False)
+assert not exact and not shape, f'Collisions: exact={exact}, ignoring intensity={shape}'
+# Prove the check sees through a reversed motor list and a strength change.
+sample = by_event['player_jump'][0]
+other = dict(sample,index=sample['index'][::-1])
+assert signature([sample])==signature([other])
+other.update(start_intensity=19,end_intensity=19)
+assert signature([sample],False)==signature([other],False)
+assert signature([sample])!=signature([other])
+split = [dict(sample,end_time=55),dict(sample,start_time=55)]
+assert signature([sample])==signature(split)
+
+assert by_event['player_jump'][0]['index']==[104,107,109,110,113,114]
+assert by_event['recoil_titan'][-1]['end_time']==100
+assert by_event['recoil_titan_rockets'][-1]['end_time']==140
+assert by_event['recoil_shotgun_l'][-1]['end_time']==125
+assert by_event['recoil_automatic_r'][-1]['end_time']==65
+assert by_event['charge_railgun'][-1]['end_time']==80
+assert by_event['heartbeat'][0]['index']==[5,9]
+for side in 'lr':
+    def steps(action):
+        return by_event['reload_'+action+'_'+side]
+    assert [t['index'][0]//4 for t in steps('magazine_out')]==[1,2,3]
+    assert [t['index'][0]//4 for t in steps('magazine_in')]==[3,2,1]
+    first,second = steps('rack')
+    assert second['start_time']-first['end_time'] >= 40
+for key in ('titan_core_ready','titan_core_charge','titan_core_active','titan_tactical',
+            'titan_laser','titan_melee','titan_shield_start','player_enter_titan','player_exit_titan'):
+    assert len(by_event[key])>=2
+levels = {
+    28: {'draw_primary','draw_secondary','grenade_take','grenade_store'},
+    32: {'heartbeat','healing','player_spawned'},
+    38: {'reload_magazine_in','reload_magazine_out','reload_rack','timeshift_charge'},
+    42: {'zipline','begin_wallrun','end_wallrun'},
+    45: {'titan_footstep','player_mantle','grenade_throw'},
+    50: {'recoil_automatic'},
+    55: {'shield_damage','player_dodge','timeshift'},
+    65: {'impact','recoil_titan','titan_flight'},
+    75: {'player_land','titanfall'},
+    80: {'charge_rifle','charge_railgun','recoil_heavy','explosion','recoil_titan_rockets'},
+    85: {'titan_hit','titan_destroyed'},
+    90: {'recoil_shotgun'},
+    100: {'body_hit'}
+}
+expected_level = {key:v for v,group in levels.items() for key in group}
+for key,tracks in by_event.items():
+    event = key[:-2] if key.endswith(('_l','_r')) else key
+    assert max(t['start_intensity'] for t in tracks)==expected_level.get(event,70), key
+    if key.endswith('_l'):
+        assert all(n%4<2 for t in tracks for n in t['index'])
+        mirror = [dict(t,index=[n^3 for n in t['index']]) for t in tracks]
+        assert signature(mirror)==signature(by_event[event+'_r']), key
+reference = pathlib.Path('PATTERNS.md').read_text(encoding="utf-8")
+for key,tracks in by_event.items():
+    phases = ' → '.join(f"{t['start_time']}–{t['end_time']} ms · {t['start_intensity']} · "
+                       + ' '.join(map(str,t['index'])) for t in tracks)
+    assert f'| `{key}` | {phases} |' in reference, key
+print(len(events), 'unique Shake timelines even without strength; mirrored hands, stop, disconnect and unload OK')
+
+xr = subprocess.check_output([str(pathlib.Path("build")/"controller-test")]).splitlines()
+assert len(xr)==6
+for line,(event,indices,power,ms) in zip(xr,[
+    ("controller_l",[8,12,108,112],14,55),
+    ("controller_r",[11,15,111,115],75,110),
+    ("controller_both",[8,12,108,112,11,15,111,115],68,110),
+    ("player_jump",[104,107,109,110,113,114],70,135),
+    ("player_jump",[104,107,109,110,113,114],70,135),
+    ("body_hit",[109,110],100,110)
+]):
+    envelope = json.loads(line)
+    assert envelope["Method"]=="play_no_registered"
+    body = json.loads(base64.b64decode(envelope["Body"],validate=True))
+    assert body["uuid"].startswith("TF2VR_"+event+"_")
+    t, = body["tracks"]
+    assert t["action_type"]=="Shake" and t["index"]==indices
+    assert t["start_intensity"]==t["end_intensity"]==power and t["end_time"]==ms
+print("OpenXR mock loader, opt-out, pass-through, hand merge, rate limit, jump/hit overlap and stop OK")
+
+# The default test enumerates events from the game. The optional isolated
+# test passes only the resulting names into a minimal SDK-free build.
+if '--isolated' in sys.argv:
+    import shutil, tempfile
+    with tempfile.TemporaryDirectory() as work:
+        for path in ('src/effects.h','src/player.h','tests/mock/windows.h',
+                     'tests/mock/winhttp.h','tests/core_only.cpp'):
+            shutil.copyfile(path, pathlib.Path(work)/pathlib.Path(path).name)
+        subprocess.run(['g++','-std=c++17','-Wall','-Wextra','-pthread','-I.',
+                        'core_only.cpp','-o','core'],cwd=work,check=True)
+        data = subprocess.check_output(['./core',*events],cwd=work).splitlines()
+    assert len(data)==40*len(events)
+    errors = []
+    variant_ids = {}
+    for case in range(40):
+        sample = {}
+        for j,key in enumerate(events):
+            uid,tracks = decode(data[case*len(events)+j])
+            assert uid.startswith('TF2VR_'+key+'_')
+            assert variant_ids.setdefault(uid,tracks)==tracks, (uid, key, case)
+            if case==16:
+                assert tracks==by_event[key]
+            sample[key] = tracks
+        for names in collisions(sample,False):
+            errors.append((case//8, case%8, names))
+    assert not errors, f'Collisions by row and sector: {errors}'
+    print('Isolated Player core: all 61 x 5 rows x 8 sectors OK with fake WinHTTP')

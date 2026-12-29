@@ -1,0 +1,215 @@
+#pragma once
+#include <algorithm>
+#include <cmath>
+#include <string>
+#include <vector>
+
+namespace tg {
+// These are TrueGear Player Shake values. They are not raw BLE bytes.
+constexpr int kMinimumStrength = 14;
+constexpr int kControllerMax = 75;
+constexpr int kChargeMax = 80;
+constexpr int kEffectMax = 90;
+constexpr int kHitStrength = 100;
+
+// Each timeline is one Player request, never a set of delayed worker jobs.
+// Times are absolute offsets in ms. No phase outlives the 200 ms envelope.
+struct Track {
+    int start, end, strength;
+    std::vector<int> motors;
+};
+using Pattern = std::vector<Track>;
+constexpr int kMaxTime = 200;
+constexpr int kMaxTracks = 3;
+
+inline int peak(const Pattern& pattern) {
+    int result = 0;
+    for (const auto& t : pattern) result = std::max(result,t.strength);
+    return result;
+}
+
+// Nominal strengths for a full, unattenuated event. Only body_hit
+// has evidence of a direct hit on the pilot. Preserve the headroom.
+inline int nominal(const std::string& key) {
+    if (key.rfind("draw_",0)==0 || key=="grenade_take" || key=="grenade_store") return 28;
+    if (key=="heartbeat" || key=="healing" || key=="player_spawned") return 32;
+    if (key.rfind("reload_",0)==0 || key=="timeshift_charge") return 38;
+    if (key=="zipline" || key=="begin_wallrun" || key=="end_wallrun") return 42;
+    if (key=="titan_footstep" || key=="player_mantle" || key=="grenade_throw") return 45;
+    if (key.rfind("recoil_automatic_",0)==0) return 50;
+    if (key=="shield_damage" || key=="player_dodge" || key=="timeshift") return 55;
+    if (key=="impact" || key=="recoil_titan" || key=="titan_flight") return 65;
+    if (key=="player_land" || key=="titanfall") return 75;
+    if (key.rfind("recoil_heavy_",0)==0 || key=="recoil_titan_rockets" || key=="explosion") return 80;
+    if (key=="titan_hit" || key=="titan_destroyed") return 85;
+    if (key.rfind("recoil_shotgun_",0)==0) return kEffectMax;
+    return 70;
+}
+
+// Draw each hand pattern on the wearer's left, then mirror each 4-wide
+// row independently on both faces. Keep the order of the phases.
+inline Pattern handPattern(const std::string& action, int hi, int mid, int lo) {
+    if (action=="draw_primary") return {{0,50,mid,{108,112}}, {55,115,hi,{0,4}}};
+    if (action=="draw_secondary") return {{0,45,mid,{16}}, {50,105,hi,{8,12}}};
+    // Release falls away from the magazine well. Insertion travels back
+    // up to a firmer seat. The slide moves back and returns after a gap.
+    if (action=="reload_magazine_out") return {{0,45,hi,{4,5}}, {55,100,mid,{8}}, {105,150,lo,{12}}};
+    if (action=="reload_magazine_in") return {{0,45,lo,{12}}, {45,90,mid,{8}}, {105,165,hi,{4,5}}};
+    if (action=="reload_rack") return {{0,45,hi,{0,100}}, {90,145,mid,{0,1}}};
+    if (action=="recoil_automatic") return {{0,65,hi,{0,1,4,5}}};
+    if (action=="recoil_pistol") return {{0,80,hi,{0,1}}};
+    if (action=="recoil_rifle") return {{0,55,hi,{0,1,4,5}}, {55,95,mid,{100,104}}};
+    if (action=="recoil_heavy") return {{0,70,hi,{0,4,100}}, {70,125,mid,{104,108}}};
+    if (action=="recoil_shotgun") return {{0,75,hi,{0,1,4,5,100,101}}, {75,125,mid,{4,5,8,9}}};
+    if (action=="charge_rifle") return {{0,80,hi,{0,4}}};
+    return {};
+}
+
+inline Pattern timeline(const std::string& key, float gain, float yaw, float height) {
+    const bool body = key=="body_hit";
+    int hi = body ? kHitStrength : int(std::round(std::clamp(
+        gain * nominal(key), float(kMinimumStrength), float(kEffectMax))));
+    if (key=="charge_railgun" || key=="charge_rifle_l" || key=="charge_rifle_r")
+        hi = kMinimumStrength + int(std::round(std::min(gain,1.f) * (kChargeMax-kMinimumStrength)));
+    const int mid = std::max(kMinimumStrength,(hi*3+2)/4);
+    const int lo = std::max(kMinimumStrength,hi/2);
+
+    if (key.size()>2 && key[key.size()-2]=='_' && (key.back()=='l' || key.back()=='r')) {
+        auto pattern = handPattern(key.substr(0,key.size()-2),hi,mid,lo);
+        if (key.back()=='r')
+            for (auto& t : pattern)
+                for (auto& motor : t.motors) motor ^= 3;
+        return pattern;
+    }
+
+    // Counterclockwise yaw, eight sectors, five rows. A direct hit stays
+    // sharply localized. Blast and landing tails stay in the same sector.
+    if (body || key=="impact" || key=="explosion" || key=="titanfall" || key=="enemy_footstep") {
+        constexpr int ring[] = {2,1,0,100,101,102,103,3};
+        const int sector = (8 + int(std::round(std::fmod(yaw,360.f)/45))) % 8;
+        const int row = 2 - int(std::round(std::clamp(height,-.5f,.5f)*4));
+        auto at = [&](int delta, int level) { return ring[(sector+delta+8)%8] + 4*level; };
+        const int a = at(0,row), b = at(1,row);
+        if (body) return {{0,110,hi,{a,b}}};
+        if (key=="impact") return {{0,65,hi,{a,b}}, {75,110,lo,{a,b}}};
+        const std::vector<int> wide{at(-1,row),a,b,at(2,row)};
+        if (key=="enemy_footstep") return {{0,105,hi,wide}};
+        if (key=="explosion") return {{0,90,hi,wide}, {90,160,lo,{at(-1,row),at(2,row)}}};
+        return {{0,65,hi,wide}, {95,160,mid,{at(0,4),at(1,4)}}};
+    }
+
+    // Pilot and movement. Jump stays on the six verified back positions.
+    if (key=="heartbeat") return {{0,55,hi,{5,9}}, {105,150,mid,{5}}};
+    if (key=="healing") return {{0,55,lo,{13,14}}, {55,115,mid,{9,10}}, {115,180,hi,{5,6}}};
+    if (key=="player_spawned") return {{0,120,hi,{5,6,9,10}}};
+    if (key=="player_jump") return {{0,135,hi,{104,107,109,110,113,114}}};
+    if (key=="player_land") return {{0,110,hi,{16,19,116,119}}};
+    if (key=="player_mantle") return {{0,65,hi,{0,3}}, {70,145,mid,{104,107}}};
+    if (key=="player_dodge") return {{0,85,hi,{8,11,108,111}}};
+    if (key=="begin_wallrun") return {{0,55,mid,{12,15}}, {55,125,hi,{4,7}}};
+    if (key=="end_wallrun") return {{0,55,hi,{104,107}}, {65,130,mid,{112,115}}};
+    if (key=="zipline") return {{0,45,hi,{0,103}}, {80,125,hi,{3,100}}};
+    if (key=="falling_die") return {{0,55,lo,{0,3,100,103}}, {55,110,mid,{8,11,108,111}},
+                                    {110,190,hi,{16,19,116,119}}};
+    if (key=="player_killed") return {{0,80,hi,{5,6,9,10,105,106}}, {130,195,lo,{5,9}}};
+    if (key=="grenade_take") return {{0,50,mid,{13,14}}, {55,115,hi,{9,10}}};
+    if (key=="grenade_store") return {{0,55,mid,{9,10}}, {65,125,hi,{13,14}}};
+    if (key=="grenade_throw") return {{0,50,mid,{104,107}}, {50,110,hi,{0,3}}};
+    if (key=="timeshift_charge") return {{0,55,mid,{108,111}}, {60,130,hi,{109,110}}};
+    if (key=="timeshift") return {{0,55,hi,{101,102}}, {60,115,hi,{9,10}}, {120,180,mid,{113,114}}};
+
+    // Titan. Enter closes around the pilot, exit opens outward. The core
+    // uses two taps for ready, a rising back sweep, then a radial release.
+    if (key=="player_enter_titan") return {{0,55,lo,{100,103,116,119}}, {55,115,mid,{4,7,12,15}},
+                                           {120,190,hi,{5,6,9,10}}};
+    if (key=="player_exit_titan") return {{0,50,hi,{5,6,9,10}}, {55,110,mid,{4,7,12,15}},
+                                          {115,180,lo,{100,103,116,119}}};
+    if (key=="titan_core_ready") return {{0,55,hi,{101,102}}, {115,175,hi,{101,102}}};
+    if (key=="titan_core_charge") return {{0,50,lo,{113,114}}, {50,105,mid,{109,110}}, {105,165,hi,{105,106}}};
+    if (key=="titan_core_active") return {{0,60,hi,{109,110,9,10}}, {60,125,hi,{8,11,108,111}},
+                                          {125,195,mid,{0,3,100,103,16,19,116,119}}};
+    if (key=="titan_laser") return {{0,55,mid,{101,102}}, {55,155,hi,{1,2}}, {155,200,lo,{5,6}}};
+    if (key=="titan_melee") return {{0,45,mid,{104,107}}, {45,145,hi,{0,3,4,7}}};
+    if (key=="titan_shield_start") return {{0,60,mid,{13,14}}, {60,115,hi,{8,9,10,11}}, {115,185,hi,{0,1,2,3}}};
+    if (key=="titan_tactical") return {{0,45,hi,{8,108}}, {65,110,hi,{11,111}}, {135,185,mid,{8,11,108,111}}};
+    if (key=="titan_flight") return {{0,75,hi,{116,119}}, {75,140,mid,{112,115}}, {140,200,lo,{108,111}}};
+    if (key=="titan_footstep") return {{0,65,hi,{116,117,118,119}}, {90,145,lo,{16,19}}};
+    if (key=="titan_destroyed") return {{0,65,hi,{0,3,100,103}}, {70,125,mid,{5,6,105,106}},
+                                        {135,200,lo,{12,15,112,115}}};
+    if (key=="shield_damage") return {{0,55,hi,{4,7,8,11}}, {75,120,mid,{5,6}}};
+    if (key=="titan_hit") return {{0,80,hi,{4,7,8,11}}, {80,165,mid,{104,107,108,111}}};
+    if (key=="charge_railgun") return {{0,40,mid,{100,103}}, {40,80,hi,{0,3}}};
+    if (key=="recoil_titan") return {{0,100,hi,{0,3,100,103}}};
+    if (key=="recoil_titan_rockets") return {{0,55,hi,{0,3,100,103}}, {85,140,mid,{100,103,104,107}}};
+    return {};
+}
+
+inline Pattern map(const std::string& key, float gain, float duration, float yaw, float height) {
+    if (!std::isfinite(gain) || !std::isfinite(duration) || !std::isfinite(yaw)
+        || !std::isfinite(height) || gain<=0 || duration<=0) return {};
+    auto result = timeline(key,gain,yaw,height);
+    if (result.empty() || duration==1.f) return result;
+    // Scale the complete timeline, keeping ordered, positive-length phases.
+    const int original = result.back().end;
+    const int count = int(result.size());
+    const int total = int(std::round(std::clamp(original*duration,float(count),float(kMaxTime))));
+    auto scaled = [=](int time) { return (time*total + original/2) / original; };
+    int previous = 0, remaining = count;
+    for (auto& t : result) {
+        const int latest = total-remaining--;
+        t.start = std::clamp(scaled(t.start),previous,latest);
+        t.end = std::clamp(scaled(t.end),t.start+1,latest+1);
+        previous = t.end;
+    }
+    return result;
+}
+
+inline std::string base64(const std::string& data) {
+    constexpr char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    std::string out;
+    unsigned bits=0, count=0;
+    for (unsigned char c : data) {
+        bits = (bits<<8) | c;
+        count += 8;
+        while (count>=6) {
+            count -= 6;
+            out += alphabet[(bits>>count)&63];
+        }
+    }
+    if (count) out += alphabet[(bits<<(6-count))&63];
+    while (out.size()%4) out += '=';
+    return out;
+}
+
+inline std::string message(const Pattern& pattern, const std::string& event) {
+    if (event.empty() || event.size()>48 || event.find_first_not_of("abcdefghijklmnopqrstuvwxyz_0123456789") != std::string::npos) return {};
+    if (pattern.empty() || pattern.size()>kMaxTracks || pattern.front().start!=0) return {};
+    const int ceiling = event=="body_hit" ? kHitStrength : kEffectMax;
+    int previous = 0;
+    std::string tracks;
+    for (const auto& t : pattern) {
+        if (t.strength<kMinimumStrength || t.strength>ceiling || t.start<previous ||
+            t.end<=t.start || t.end>kMaxTime || t.motors.empty() || t.motors.size()>8) return {};
+        previous = t.end;
+        std::string indices;
+        bool used[120]{};
+        for (int n : t.motors) {
+            if (n<0 || (n>19 && n<100) || n>119 || used[n]) return {};
+            used[n] = true;
+            if (!indices.empty()) indices += ',';
+            indices += std::to_string(n);
+        }
+        auto power = std::to_string(t.strength);
+        if (!tracks.empty()) tracks += ',';
+        tracks += R"({"start_time":)" + std::to_string(t.start) + R"(,"end_time":)"
+            + std::to_string(t.end) + R"(,"stop_name":"","start_intensity":)" + power + R"(,"end_intensity":)" + power
+            + R"(,"intensity_mode":"Const","action_type":"Shake","once":"False","interval":0,"index":[)" + indices + "]}";
+    }
+    // For each recipe, first motor encodes sector and row. Peak and total
+    // time determine all remaining variable values. Bump revision on edits.
+    std::string id = "TF2VR_" + event + "_v17_" + std::to_string(pattern.front().motors.front())
+        + "_" + std::to_string(peak(pattern)) + "_" + std::to_string(previous);
+    auto body = R"({"name":")" + id + R"(","uuid":")" + id + R"(","keep":"False","priority":0,"tracks":[)" + tracks + "]}";
+    return R"({"Method":"play_no_registered","Body":")" + base64(body) + "\"}";
+}
+}

@@ -1,0 +1,56 @@
+import hashlib, json, pathlib, urllib.parse, urllib.request, zipfile
+
+kit = pathlib.Path('build/TrueGear').resolve()
+manifest = json.loads((kit/'truegear-manifest-v4.json').read_text(encoding='utf8'))
+assert manifest['schemaVersion']==4
+addons = {a['id']: a for a in manifest['titanfall2addons']}
+assert 'Titanfall2VR_bhaptics' in addons
+name = 'Titanfall2VR_truegear'
+entry = addons[name]
+assert entry['name']=='TrueGear Support'
+url = urllib.parse.urlparse(entry['url'])
+assert url.scheme=='file' and not url.netloc
+package = pathlib.Path(urllib.request.url2pathname(url.path))
+assert package == kit/(name+'.zip')
+assert entry['size']==package.stat().st_size
+assert entry['sha256']==hashlib.sha256(package.read_bytes()).hexdigest()
+with zipfile.ZipFile(package) as z:
+    assert z.testzip() is None
+    mod = 'mods/'+name+'/'
+    meta = json.loads(z.read(mod+'mod.json'))
+    assert meta['Name']==name and meta['Version']==entry['version']
+    assert meta['PluginDependencies']==['TF2VR_TRUEGEAR']
+    dll = 'plugins/'+name+'.dll'
+    assert z.read(dll).startswith(b'MZ')
+    xr = mod+'openxr/truegear-openxr.json'
+    layer = json.loads(z.read(xr))['api_layer']
+    assert layer['name']=='XR_APILAYER_TF2VR_truegear'
+    import posixpath
+    relay = posixpath.normpath(posixpath.join(posixpath.dirname(xr),layer['library_path']))
+    assert relay==mod+'openxr/TF2VR_QuestHaptics.dll'
+    plugin, bridge = z.read(dll), z.read(relay)
+    assert b'TrueGear Support\0' in plugin and b'TrueGear Player Standalone' not in plugin
+    assert bridge.startswith(b'MZ') and bridge!=plugin
+    assert b'bhaptics_library.dll' not in plugin.lower()
+    assert b'bhaptics_library.dll'.decode().encode('utf-16le') not in plugin.lower()
+    assert b'TG_Play' in plugin and b'TG_Log' in plugin
+    for old in [b'BH_Play',b'PT_Kick',b'ProTube',b'bhaptics']:
+        assert old.lower() not in plugin.lower()
+    assert b'_v17_' in plugin and b'0.2.0' in plugin
+    assert b'CreateInterface' in plugin and b'xrNegotiateLoaderApiLayerInterface' not in plugin
+    assert b'xrNegotiateLoaderApiLayerInterface' in bridge and b'TF2VR_BindHapticsV1' in bridge
+    for forbidden in (b'CreateInterface', b'winhttp.dll', b'play_no_registered', b'Northstar.dll'):
+        assert forbidden.lower() not in bridge.lower()
+    assert z.read(mod+'Northstar-LICENSE.txt')==pathlib.Path('Northstar-LICENSE.txt').read_bytes()
+    assert len(z.namelist())==len(set(z.namelist()))
+    assert set(z.namelist())=={dll,mod+'mod.json',mod+'Northstar-LICENSE.txt',xr,relay} | {
+        mod+'mod/scripts/vscripts/'+s['Path'] for s in meta['Scripts']}
+with zipfile.ZipFile(kit.parent/'TrueGear-ROG.zip') as outer:
+    assert outer.testzip() is None
+    for file in ('DANKE.md','DEVELOPING.md','PATTERNS.md','Northstar-LICENSE.txt','README.md','report.py'):
+        assert outer.read(file)==pathlib.Path(file).read_bytes()
+    assert not any(n.endswith(('.log','.json')) for n in outer.namelist())
+    assert outer.read(package.name)==package.read_bytes()
+    for path in pathlib.Path('installer').glob('Start-TrueGear*'):
+        assert outer.read(path.name).replace(b'\r\n',b'\n')==path.read_bytes().replace(b'\r\n',b'\n')
+print('Local manifest, SHA-256, DLL and scripts OK')
