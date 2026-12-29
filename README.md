@@ -11,11 +11,11 @@ Vibration only.
 
 ## Installation
 
-These steps apply to version 0.2.6 and later. For [0.2.5](https://github.com/Slinghorse-Ship/Titanfall2VR_TrueGearSupport/blob/v0.2.5/README.md#installation), follow the instructions for that release.
+1. Download [TrueGear-Support.zip](https://github.com/Slinghorse-Ship/Titanfall2VR_TrueGearSupport/releases/download/v0.2.7/TrueGear-Support.zip) and extract it to a new folder on a local drive.
+2. If Titanfall 2 or CircuitLord is running, close it. Run `Start-TrueGear.cmd` from the extracted folder.
+3. In **Titanfall 2 VR → Addons**, find **TrueGear Support**. Select **Install** the first time or **Update** if a newer version is available. If it already says **Installed**, skip this step.
 
-1. Close the game and CircuitLord. Extract **TrueGear-Support.zip** from the [release assets](https://github.com/Slinghorse-Ship/Titanfall2VR_TrueGearSupport/releases) into a writable folder.
-2. Run `Start-TrueGear.cmd` and select **Titanfall 2 VR → Addons → TrueGear Support → Install** or **Update**.
-3. Select **Launch in VR**. Use the same starter each time you play.
+Select **Launch in VR**. Next time, open `Start-TrueGear.cmd` and go straight to **Launch in VR**.
 
 The starter adds TrueGear to CircuitLord locally and enables OpenXR Vibrations by default, including on the first launch after an update. Use the regular CircuitLord installer to update the VR mod itself. The separate `Titanfall2VR_truegear.zip` is the addon payload for CircuitLord.
 
