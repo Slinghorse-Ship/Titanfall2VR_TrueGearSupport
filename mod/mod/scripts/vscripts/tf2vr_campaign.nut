@@ -1,9 +1,17 @@
 untyped
 global function TG_Campaign
 
+struct
+{
+    bool started = false
+} tgServer
+
 void function TG_Campaign()
 {
 #if TF2VR_TRUEGEAR
+    if ( tgServer.started )
+        return
+    tgServer.started = true
     TG_Log( "campaign_start map=" + GetMapName() )
     AddCallback_OnPlayerKilled( TG_Killed )
     AddSoulDeathCallback( TG_Soul )

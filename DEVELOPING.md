@@ -55,4 +55,15 @@ The adapter sends up to three Shake tracks per message to `ws://127.0.0.1:18233/
 
 The OpenXR layer combines hands for 30 ms. A named effect takes priority and suppresses controller feedback for at least 95 ms. Forwarded controller pulses have a 180 ms cooldown. Menu vibrations can also reach the vest.
 
-Campaign callbacks cover quick resets, dodging, grenade storage, time-shift charging and loss of your Titan. Footsteps, Titan landings, nearby explosions and timeline changes are estimates. Multiple shots in one frame may register as one.
+## Campaign saves
+
+Northstar calls the server initializer on a [fresh map spawn](https://github.com/R2Northstar/NorthstarLauncher/blob/afe0bce75d54cfc0eb8ac6aed03098aae488a360/primedev/squirrel/squirrel.cpp#L556-L623). Loading a checkpoint can skip that callback even when both VMs exist. The client therefore observes the following transitions throughout single-player. It can cover a missing individual callback too.
+
+- The same local pilot goes from alive to dead. Only a fall damage record for that pilot within 200 ms selects the fatal fall pattern. A lost view, replay or stale frame resets the observation.
+- A piloted Titan dies at zero health, or the same companion Titan goes from alive to dead at zero health. Disembarking or losing sight of the Titan is insufficient.
+- The same Titan loses at least 10 units of dodge power in one frame. On time-shift maps the equipped time-shift device starts charging or spends a charge. These two signals need in-game validation.
+- Jump and landing keep their existing movement detection. Only the server can confirm a grenade was stored or a scripted quick reset occurred without a fatal hit. The VR holster mask indicates available ammunition and cannot distinguish storage from cancellation.
+
+The worker merges matching reports from the two VMs. The first report wins, including a shared 650 ms window for death and fatal falls. VM teardown clears all windows. Multiplayer keeps its own death detection. The addon sends no commands to the game.
+
+Footsteps, Titan landings, nearby explosions and timeline changes are estimates. Multiple shots in one frame may register as one.

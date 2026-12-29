@@ -16,6 +16,9 @@
 ::vars <- {}
 ::replay <- false
 ::hand <- 1
+::multi <- false
+::damageBindings <- 0
+::killBindings <- 0
 function TG_Play(key,level,yaw,row) {
     assert(level>0 && level<=1)
     history.append(key)
@@ -28,7 +31,7 @@ function GetLocalClientPlayer() { return pilot }
 function GetPlayerArray() { return [pilot] }
 function IsWatchingKillReplay() { return replay }
 function IsWatchingSpecReplay() { return false }
-function IsMultiplayer() { return false }
+function IsMultiplayer() {return multi}
 function Time() { return clock }
 function GetMapName() { return "sp_hub_timeshift" }
 function MockFrame() {
@@ -86,6 +89,10 @@ class Pilot {
     soul=null
     core=null
     gear=null
+    pet=null
+    power=100.0
+    function GetPetTitan(){return pet}
+    function GetDodgePower(){return power}
     constructor() {
         p={doingQuickDeath=false}
         soul={ready=false,expires=0,GetTitan=function(){return pilot},GetBossPlayer=function(){return pilot}}
@@ -117,15 +124,18 @@ class Pilot {
     function GetOffhandWeapons(){return gear}
 }
 ::bound <- {}
-function AddCallback_OnPlayerKilled(f) {bound.kill<-f}
+function AddCallback_OnPlayerKilled(f) {killBindings++;bound.kill<-f}
 function AddSoulDeathCallback(f) {bound.soul<-f}
 function AddClientCommandNotifyCallback(k,f) {bound[k]<-f}
 function AddCallback_OnTimeShiftAbilityUsed(f) {bound.windup<-f}
-function AddLocalPlayerTookDamageCallback(id,f) {bound[id]<-f}
+function AddLocalPlayerTookDamageCallback(id,f) {damageBindings++;bound[id]<-f}
 function AddCreateCallback(k,f) {bound[k]<-f}
 ::pilot <- Pilot()
 TG_Observe()
 TG_Campaign()
+TG_Observe()
+TG_Campaign()
+assert(damageBindings==513 && killBindings==1)
 assert(bound.len()==519 && bound[-1]==TG_Damage && bound[511]==TG_Damage)
 assert(bound.windup==TG_Windup && bound.kill==TG_Killed && bound.npc_titan==TG_WatchTitan)
 foreach (amt in [0.0,1.0]) foreach (t in [true,false]) foreach (cause in [4,7]) {

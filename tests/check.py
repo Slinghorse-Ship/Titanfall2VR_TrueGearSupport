@@ -64,6 +64,17 @@ assert decode(lines[-5])[1][0]['index']==[101,102]
 for raw,key in zip(lines[-4:],('player_killed','falling_die','zipline','reload_magazine_in_l')):
     uid,tracks = decode(raw)
     assert uid.startswith('TF2VR_'+key+'_') and tracks==by_event[key], key
+# Every pair of server/client submissions must yield a single decoded message.
+paired = ['player_killed','falling_die','titan_destroyed','player_dodge',
+          'timeshift_charge','grenade_store','player_jump','player_land']
+expected = paired*2 + ['explosion','player_killed']
+delivered = subprocess.check_output([str(pathlib.Path('build')/'test'),'--campaign']).splitlines()
+assert len(delivered)==len(expected)
+for raw,key in zip(delivered,expected):
+    uid,tracks = decode(raw)
+    assert uid.startswith('TF2VR_'+key+'_') and tracks==by_event[key], key
+print('Campaign duplicates merged in both orders, grenade hit and death both delivered')
+
 exact = collisions(by_event,True)
 shape = collisions(by_event,False)
 assert not exact and not shape, f'Collisions: exact={exact}, ignoring intensity={shape}'

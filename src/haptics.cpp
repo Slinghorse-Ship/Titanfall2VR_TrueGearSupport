@@ -35,6 +35,7 @@ struct Movement {
 };
 Movement jump, land;
 Clock::time_point death{}, shield{}, blast{}, stomp{};
+Clock::time_point titanLoss{}, dodge{}, windup{}, storeGrenade{};
 
 // OpenXR can emit a stream of short updates per hand. Collect a pair for
 // one frame and prefer any nearby named game pulse. Protected by guard.
@@ -53,6 +54,7 @@ void clearEvents() {
     quietUntil = {};
     jump = land = {};
     death = shield = blast = stomp = {};
+    titanLoss = dodge = windup = storeGrenade = {};
 }
 
 void flushController() {
@@ -192,7 +194,11 @@ bool Submit(const char* name, float gain, float angle, float height, bool server
     const auto now = Clock::now();
     if (key == "player_jump" || key == "player_land") {
         auto& move = key == "player_jump" ? jump : land;
-        if (server != move.fromServer && move.at != Clock::time_point{} && now - move.at < 140ms) {
+        // Preserve distinct local jumps (including double jump). Reject a
+        // second server notification for the same frame, in either order.
+        if (move.at != Clock::time_point{} &&
+            ((server != move.fromServer && now - move.at < 140ms) ||
+             (server && move.fromServer && now - move.at < 35ms))) {
             logging::Info("drop %s duplicate",key.c_str());
             return false;
         }
@@ -203,6 +209,10 @@ bool Submit(const char* name, float gain, float angle, float height, bool server
     Clock::time_point* last=nullptr;
     auto minimum=95ms;
     if (key=="player_killed" || key=="falling_die") { last=&death; minimum=650ms; }
+    if (key=="titan_destroyed") { last=&titanLoss; minimum=650ms; }
+    if (key=="player_dodge") { last=&dodge; minimum=140ms; }
+    if (key=="timeshift_charge") { last=&windup; minimum=250ms; }
+    if (key=="grenade_store") { last=&storeGrenade; minimum=140ms; }
     if (key=="shield_damage") last=&shield;
     if (key=="explosion") last=&blast;
     if (key=="enemy_footstep") { last=&stomp; minimum=125ms; }

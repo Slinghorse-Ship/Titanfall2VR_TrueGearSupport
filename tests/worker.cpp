@@ -13,6 +13,33 @@ template<class F> void until(F ready) {
 }
 int main(int argc, char** argv) {
     using namespace feedback;
+    if (argc==2 && std::string(argv[1])=="--campaign") {
+        available=true;
+        StartPlayer();
+        until(Online);
+        int count=0;
+        for (bool serverFirst : {false,true}) {
+            for (auto key : {"player_killed","falling_die","titan_destroyed","player_dodge",
+                            "timeshift_charge","grenade_store","player_jump","player_land"}) {
+                ClearPending();
+                assert(Submit(key,1,0,0,serverFirst));
+                assert(!Submit(key,1,0,0,!serverFirst));
+                assert(!Submit(key,1,0,0,true));
+                ++count;
+                until([&]{return sends==count;});
+            }
+        }
+        ClearPending();
+        assert(Submit("explosion"));
+        until([&]{return sends==count+1;});
+        std::this_thread::sleep_for(13ms);
+        assert(Submit("player_killed"));
+        assert(!Submit("falling_die",1,0,0,true));
+        assert(!Submit("player_killed",1,0,0,true));
+        until([&]{return sends==count+2;});
+        assert(ClosePlayer());
+        return 0;
+    }
     for (int i=1;i<argc;++i) {
         const std::string key = argv[i];
         for (auto gain : {.001f, .2f, .5f, 1.f, 2.f, 100.f}) {

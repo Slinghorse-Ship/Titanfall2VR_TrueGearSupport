@@ -1,9 +1,20 @@
 untyped
 global function TG_Observe
 
+struct
+{
+    bool started = false
+    entity victim
+    bool fall = false
+    float damageAt = -1.0
+} tgClient
+
 void function TG_Observe()
 {
 #if TF2VR_TRUEGEAR
+    if ( tgClient.started )
+        return
+    tgClient.started = true
     TG_Log( "client_start map=" + GetMapName() )
     for ( int id = -1; id < 512; id++ )
         AddLocalPlayerTookDamageCallback( id, TG_Damage )
@@ -57,6 +68,12 @@ void function TG_Damage( float amount, vector origin, int flags, int cause, enti
     entity p = TG_Local()
     if ( p == null )
         return
+    if ( amount > 0.0 && !IsMultiplayer() )
+    {
+        tgClient.victim = p
+        tgClient.fall = cause == eDamageSourceId.fall
+        tgClient.damageAt = Time()
+    }
     string kind = TG_ClassifyDamage( amount, flags, cause, p.IsTitan() )
     TG_Log( "damage source=" + cause + " flags=" + flags + " amount=" + amount )
     if ( kind != "" )
@@ -329,12 +346,77 @@ function TG_Vitals( s, p, now )
     s.shield <- shield
 }
 
+// Restoring a checkpoint can skip the server's MapSpawn callback.
+// Only use observations of this local player in a continuous live view.
+void function TG_Death( var state, entity pilot, bool online, float now )
+{
+    if ( online )
+    {
+        TG_Cue( "player_killed" )
+        return
+    }
+    if ( now < state.last || now - state.last > 0.5 )
+    {
+        TG_Log( "death_skipped stale_frame" )
+        return
+    }
+    if ( state.titan && pilot.IsTitan() && pilot.GetHealth() <= 0 )
+    {
+        TG_Cue( "titan_destroyed" )
+        return
+    }
+    float age = now - tgClient.damageAt
+    bool fall = tgClient.victim == pilot && tgClient.fall && age >= 0.0 && age <= 0.2
+    TG_Log( "campaign_death fall=" + fall + " damage_age=" + age )
+    TG_Cue( fall ? "falling_die" : "player_killed" )
+}
+
+void function TG_CampaignFrame( var s, entity p )
+{
+    if ( p.IsTitan() )
+    {
+        // Dash consumes a discrete chunk. A regeneration tick, initial
+        // sample or change of Titan must not produce a dodge.
+        entity soul = p.GetTitanSoul()
+        float power = float( p.GetDodgePower() )
+        if ( IsValid( soul ) && "dashSoul" in s && soul == s.dashSoul && s.power - power >= 10.0 )
+            TG_Cue( "player_dodge" )
+        s.dashSoul <- soul
+        s.power <- power
+        return
+    }
+
+    // A missing or transferred entity alone is not evidence of a loss.
+    entity pet = p.GetPetTitan()
+    if ( IsValid( pet ) && "pet" in s && pet == s.pet && s.petAlive && !IsAlive( pet ) && pet.GetHealth() <= 0 )
+        TG_Cue( "titan_destroyed" )
+    s.pet <- pet
+    s.petAlive <- IsValid( pet ) && IsAlive( pet )
+
+    if ( !s.timeMap )
+        return
+    foreach ( entity item in p.GetOffhandWeapons() )
+    {
+        if ( !IsValid( item ) || item.GetWeaponClassName() != "mp_ability_timeshift" )
+            continue
+        float fraction = item.GetWeaponChargeFraction()
+        int clip = item.GetWeaponPrimaryClipCount()
+        if ( "shiftItem" in s && item == s.shiftItem && !s.charging && (fraction > 0.0 || clip < s.shiftClip) )
+            TG_Cue( "timeshift_charge" )
+        s.shiftItem <- item
+        s.charging <- fraction > 0.0
+        s.shiftClip <- clip
+        return
+    }
+    s.shiftItem <- null
+}
+
 void function TG_Monitor()
 {
     local state = null
     local mapName = GetMapName()
     local timeline = mapName == "sp_hub_timeshift" || mapName == "sp_timeshift_spoke02"
-    local online = IsMultiplayer()
+    bool online = IsMultiplayer()
     while ( true )
     {
         WaitFrame()
@@ -344,10 +426,11 @@ void function TG_Monitor()
             if ( state != null )
             {
                 TG_Log( pilot == null ? "view_lost" : "not_alive" )
-                if ( online && pilot != null && state.pilot == pilot )
-                    TG_Cue( "player_killed" )
+                if ( pilot != null && state.pilot == pilot )
+                    TG_Death( state, pilot, online, Time() )
                 state = null
             }
+            tgClient.victim = null
             continue
         }
         float now = Time()
@@ -358,12 +441,15 @@ void function TG_Monitor()
                 TG_Cue( "player_spawned" )
             else if ( state.titan != titan )
                 TG_Cue( titan ? "player_enter_titan" : "player_exit_titan" )
+            tgClient.victim = null
             TG_Log( "baseline titan=" + titan )
             state = { pilot=pilot, titan=titan, last=now, timeMap=timeline }
         }
         state.last = now
         string side = TF2VR_WeaponHand() == 0 ? "l" : "r"
         entity weapon = pilot.GetActiveWeapon()
+        if ( !online )
+            TG_CampaignFrame( state, pilot )
         TG_Vitals( state, pilot, now )
         TG_Motion( state, pilot, now )
         if ( !titan )

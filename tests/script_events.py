@@ -6,6 +6,8 @@ root = pathlib.Path('mod/mod/scripts/vscripts')
 # before translating them, especially where a dynamic value reached TG_Kick.
 client = (root/'tf2vr_signals.nut').read_text()
 for helper, args, declarations in [
+    ('TG_Death', ('entity pilot', 'bool online', 'float now'), ('float age',)),
+    ('TG_CampaignFrame', ('entity p',), ('entity pet', 'entity soul', 'float power', 'float fraction', 'int clip')),
     ('TG_Weapon', ('entity weapon', 'string side'), ('string id', 'float fraction')),
     ('TG_Inventory', ('string side',), ()),
     ('TG_Titan', ('entity p', 'entity active'), ('entity soul', 'string id', 'string cue', 'float charge')),
@@ -21,6 +23,15 @@ for helper, args, declarations in [
         assert re.search(r'^\s*'+decl+r'\s*=', block, re.M), f'{helper} needs {decl}'
 assert re.search(r'string function TG_Ability\(\s*string id,\s*bool center\s*\)',client)
 src = '\n'.join(p.read_text() for p in sorted(root.glob('*.nut')))
+# Respawn's named file-local structs become separate tables in the simulator.
+def state_table(m):
+    fields = []
+    for field in m[1].strip().splitlines():
+        _, name, *value = field.split()
+        fields.append(name+' = '+(value[-1] if value else 'null'))
+    return '::'+m[2]+' <- {'+', '.join(fields)+'}'
+src = re.sub(r'struct\s*\{([^{}]+)\}\s*(tgClient|tgServer)', state_table, src)
+src = src.replace('float( p.GetDodgePower() )','p.GetDodgePower().tofloat()')
 src = re.sub(r'#else.*?#endif', '', src, flags=re.S)
 src = re.sub(r'^(?:untyped|global function .*|#.*)$','',src,flags=re.M)
 src = re.sub(r'\b(?:void|string|float|entity) function ', 'function ', src)
@@ -28,7 +39,21 @@ src = re.sub(r'\b(?:var|array<string>|array<entity>|entity|int|bool|float|vector
 src = re.sub(r'\b(?:array<entity>|entity|int|bool|float|vector|string) (\w+) =', r'local \1 =', src)
 src = src.replace('foreach ( entity ', 'foreach ( ').replace('thread TG_', 'TG_')
 src = src.replace('WaitFrame()', 'if (!MockFrame()) return')
-src += '\n'+pathlib.Path('tests/frames.nut').read_text()
+frames=pathlib.Path('tests/frames.nut').read_text()
+setup=frames.split('\nTG_Observe()',1)[0]
+restore=pathlib.Path('tests/restore.nut').read_text()
+with tempfile.TemporaryDirectory() as work:
+    path=pathlib.Path(work)/'session.nut'
+    for scenario in ('map','checkpoint','missing','repeated','multiplayer'):
+        path.write_text(src+'\n'+setup+f'\n::scenario <- "{scenario}"\n'+restore)
+        result=subprocess.run([sys.argv[1],str(path)],capture_output=True,text=True,timeout=10)
+        if result.returncode or 'verified '+scenario not in result.stdout:
+            print(scenario,result.stdout[-750:],result.stderr[-750:])
+            for line in re.findall(r'line\s*\[?(\d+)',result.stderr,re.I):
+                print(line,path.read_text().splitlines()[int(line)-1])
+            raise SystemExit(1)
+        print('OK',scenario)
+src += '\n'+frames
 with tempfile.TemporaryDirectory() as work:
     path=pathlib.Path(work)/'sim.nut'
     path.write_text(src)
