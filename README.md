@@ -1,6 +1,6 @@
 # TrueGear Support
 
-TrueGear vest support for [CircuitLord’s Titanfall 2 VR mod](https://github.com/CircuitLord/CircuitLordVRModInstaller) with 62 game effects and optional **Quest controller feedback**.
+TrueGear vest support for [CircuitLord’s Titanfall 2 VR mod](https://github.com/CircuitLord/CircuitLordVRModInstaller) with 62 game effects and **OpenXR controller feedback**.
 
 ## Requirements
 
@@ -11,25 +11,19 @@ Vibration only.
 
 ## Installation
 
-### Addon only
+These steps apply to version 0.2.6 and later. For [0.2.5](https://github.com/Slinghorse-Ship/Titanfall2VR_TrueGearSupport/blob/v0.2.5/README.md#installation), follow the instructions for that release.
 
-Close the game and extract [Titanfall2VR_truegear.zip](https://github.com/Slinghorse-Ship/Titanfall2VR_TrueGearSupport/releases/download/v0.2.5/Titanfall2VR_truegear.zip) into your Titanfall 2 `TF2VR` folder. Merge the `mods` and `plugins` folders. Launch in VR through CircuitLord. The addon works without PowerShell.
+1. Close the game and CircuitLord. Extract **TrueGear-Support.zip** from the [release assets](https://github.com/Slinghorse-Ship/Titanfall2VR_TrueGearSupport/releases) into a writable folder.
+2. Run `Start-TrueGear.cmd` and select **Titanfall 2 VR → Addons → TrueGear Support → Install** or **Update**.
+3. Select **Launch in VR**. Use the same starter each time you play.
 
-### Optional launcher for Quest controller feedback
+The starter adds TrueGear to CircuitLord locally and enables OpenXR controller feedback by default, including on the first launch after an update. Use the regular CircuitLord installer to update the VR mod itself. The separate `Titanfall2VR_truegear.zip` is the addon payload for CircuitLord.
 
-The official CircuitLord catalog does not yet include TrueGear Support. This launcher adds it locally and enables controller feedback. Only the launcher requires [PowerShell 7](https://aka.ms/powershell) or Windows PowerShell with permission to run local scripts.
+### How OpenXR controller vibrations work
 
-1. Close the game and CircuitLord. Extract [TrueGear-Support.zip](https://github.com/Slinghorse-Ship/Titanfall2VR_TrueGearSupport/releases/download/v0.2.5/TrueGear-Support.zip) outside the game folder.
-2. Run `Start-TrueGear.cmd` and select **Titanfall 2 VR → Addons → TrueGear Support → Install**.
-3. Close CircuitLord. Run `Start-TrueGear.cmd` again and select **Launch in VR**.
+Your controllers still vibrate normally. This works with standard OpenXR haptic requests, including those sent to Quest controllers. The launcher also turns in-game OpenXR vibration requests into short vest pulses. A left-hand vibration uses two motors on the left abdomen and two on the left back. The right hand mirrors this. Both hands together, or a request with no hand specified, use all eight motors.
 
-Use this launcher each time you play for controller feedback.
-
-### How Quest controller vibrations work
-
-Your Quest controllers still vibrate normally. The launcher also turns in-game OpenXR vibration requests into short vest pulses. A left-hand vibration uses two motors on the left abdomen and two on the left back. The right hand mirrors this. Both hands together, or a request with no hand specified, use all eight motors.
-
-The pulse follows the requested strength and duration within a range of 14–75% and 55–110 ms. A nearby game effect takes priority to avoid double pulses. Menu vibrations can also reach the vest.
+The pulse follows the requested strength and duration within a range of 14–75% and 55–110 ms. A nearby game effect takes priority to avoid double pulses. Menu vibrations can also reach the vest. To keep only the game effects for one session, run `Start-TrueGear.cmd -NoControllerHaptics`.
 
 ## What you’ll feel
 

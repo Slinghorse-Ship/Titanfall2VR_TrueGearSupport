@@ -1,17 +1,18 @@
-import hashlib, json, pathlib, urllib.parse, urllib.request, zipfile
+import hashlib, json, pathlib, zipfile
 
 kit = pathlib.Path('build/TrueGear').resolve()
-manifest = json.loads((kit/'truegear-manifest-v4.json').read_text(encoding='utf8'))
+with zipfile.ZipFile(kit.parent/'TrueGear-Support.zip') as archive:
+    template = archive.read('TrueGear/catalog.in')
+    assert template.count(b'\r\n@\r\n') == 1
+    manifest = json.loads(template.replace(b'\r\n@\r\n', b'"local"'))
 assert manifest['schemaVersion']==4
 addons = {a['id']: a for a in manifest['titanfall2addons']}
 assert 'Titanfall2VR_bhaptics' in addons
 name = 'Titanfall2VR_truegear'
 entry = addons[name]
 assert entry['name']=='TrueGear Support'
-url = urllib.parse.urlparse(entry['url'])
-assert url.scheme=='file' and not url.netloc
-package = pathlib.Path(urllib.request.url2pathname(url.path))
-assert package == kit/(name+'.zip')
+assert entry['url']=='local'
+package = kit/(name+'.zip')
 assert entry['size']==package.stat().st_size
 assert entry['sha256']==hashlib.sha256(package.read_bytes()).hexdigest()
 with zipfile.ZipFile(package) as z:
@@ -48,14 +49,19 @@ with zipfile.ZipFile(package) as z:
 with zipfile.ZipFile(kit.parent/'TrueGear-Support.zip') as outer:
     docs = {'CREDITS.md','PATTERNS.md','Northstar-LICENSE.txt','README.md'}
     checksum = package.name+'.sha256'
-    files = docs | {'Start-TrueGear.ps1', package.name, checksum}
+    files = docs | {'catalog.in', 'openxr/TF2VR_QuestHaptics.dll',
+                    'openxr/truegear-openxr.json', package.name, checksum}
     assert outer.testzip() is None
     assert sorted(outer.namelist()) == ['Start-TrueGear.cmd'] + sorted('TrueGear/'+f for f in files)
     for file in docs:
         assert outer.read('TrueGear/'+file)==pathlib.Path(file).read_bytes()
     assert outer.read('TrueGear/'+package.name)==package.read_bytes()
     assert outer.read('TrueGear/'+checksum).decode().strip()==entry['sha256']
-    for name in ('Start-TrueGear.cmd', 'TrueGear/Start-TrueGear.ps1'):
-        path = pathlib.Path('installer')/pathlib.Path(name).name
-        assert outer.read(name).replace(b'\r\n',b'\n')==path.read_bytes().replace(b'\r\n',b'\n')
+    cmd = outer.read('Start-TrueGear.cmd')
+    assert b'powershell' not in cmd.lower() and b'pwsh' not in cmd.lower()
+    with zipfile.ZipFile(package) as profile:
+        for path in (xr, relay):
+            assert outer.read('TrueGear/openxr/'+path.split('/')[-1])==profile.read(path)
+    for path in ('catalog.in', 'openxr/TF2VR_QuestHaptics.dll', 'openxr/truegear-openxr.json', package.name):
+        assert hashlib.sha256(outer.read('TrueGear/'+path)).hexdigest().encode() in cmd
 print('Local manifest, SHA-256, DLL and scripts OK')

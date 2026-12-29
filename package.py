@@ -3,6 +3,7 @@ import hashlib
 import pathlib
 import sys
 import zipfile
+from installer.cmd_kit import build_kit
 
 root = pathlib.Path(__file__).resolve().parent
 kit = root / 'build' / 'TrueGear'
@@ -23,13 +24,6 @@ with zipfile.ZipFile(package,'w',zipfile.ZIP_DEFLATED) as z:
         z.write(f, 'mods/'+addon+'/'+f.relative_to(mod).as_posix())
 digest = kit/(package.name+'.sha256')
 digest.write_text(hashlib.sha256(package.read_bytes()).hexdigest()+'\n')
-launcher = root/'installer'
-script = kit/'Start-TrueGear.ps1'
-script.write_bytes((launcher/script.name).read_bytes())
-cmd = (launcher/'Start-TrueGear.cmd').read_bytes().replace(b'\r\n', b'\n')
-with zipfile.ZipFile(kit.parent/'TrueGear-Support.zip','w',zipfile.ZIP_DEFLATED) as z:
-    z.writestr('Start-TrueGear.cmd', cmd.replace(b'\n', b'\r\n'))
-    for f in [package, digest, script, root/'README.md', root/'CREDITS.md',
-              root/'PATTERNS.md', root/'Northstar-LICENSE.txt']:
-        z.write(f, 'TrueGear/'+f.name)
+catalog = pathlib.Path(sys.argv[2]).read_bytes() if len(sys.argv)>2 else None
+build_kit(package, catalog)
 print(package, digest.read_text().strip())

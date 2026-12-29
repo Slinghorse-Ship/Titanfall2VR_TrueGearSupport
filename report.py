@@ -45,7 +45,7 @@ def summarize(lines):
             probes[' '.join(row[:2])]+=1
     print(f'Game events {sum(observed.values())}, distinct effects {len(observed)} of {total}')
     print(f'Sent {sum(sent.values())} including controllers, maximum queue time {waiting} ms, send time {sending} ms')
-    for label, counter in [('Incoming',observed),('Quest',controls),('Sent',sent),
+    for label, counter in [('Incoming',observed),('OpenXR',controls),('Sent',sent),
                            ('Dropped',dropped),('Diagnostics',probes),('Unmapped',unmapped)]:
         print(label)
         for key,n in counter.most_common():

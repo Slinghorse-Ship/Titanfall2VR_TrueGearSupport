@@ -8,7 +8,7 @@ Install Python 3 and LLVM-MinGW for Windows x64, then run `sh build.sh`. The bui
 
 ## Packages
 
-- `build/TrueGear-Support.zip` contains the [CircuitLord launcher](README.md#installation) and addon. The launcher checks the installed files before enabling the Quest OpenXR layer.
+- `build/TrueGear-Support.zip` contains the [CircuitLord launcher](README.md#installation) and addon. The starter verifies the package, catalog and bundled OpenXR layer before opening CircuitLord. This layer is byte-identical to the one in the addon and is available before installation. Only the Titanfall VR process can bind it. The launcher includes a snapshot of the official v4 catalog taken at build time. For an offline build, pass the DLL path and an existing manifest as the first and second arguments of `package.py`.
 - `build/TrueGear/Titanfall2VR_truegear.zip` contains the `mods` and `plugins` folders CircuitLord extracts into `TF2VR`. Keep this archive intact for the catalog.
 
 ## CircuitLord submission
@@ -25,17 +25,15 @@ This only writes a proposed diff. Before submitting it, publish the reviewed ZIP
 
 The [coverage matrix](tests/COVERAGE.md) lists the simulated game action, play modes, front and back motor counts, timing and intended feel for every cue. Run the tests from the project root. The matrix stays outside both user packages.
 
-Use g++, the OpenXR loader, PowerShell 7 and [Squirrel 3.2](https://github.com/albertodemichelis/squirrel/tree/v3.2).
+Use g++, the OpenXR loader and [Squirrel 3.2](https://github.com/albertodemichelis/squirrel/tree/v3.2).
 
 ```sh
 SQ=/path/to/sq sh verify.sh
-python3 tests/launcher.py
-pwsh -NoProfile -File build/TrueGear/Start-TrueGear.ps1 -PrepareOnly
 python3 tests/package_check.py
 python3 tests/profile.py
 ```
 
-For offline testing, append `-BaseManifest /path/to/manifest-v4.json` to the PowerShell command. The tests use simulated game frames, a fake Player, a test OpenXR runtime and a mock installer. They cannot verify the game’s script compiler or how the vest feels. Check the version-specific Northstar bindings after game updates.
+On Windows, run `python tests/launcher.py` with GCC on your PATH. The test extracts the kit into a temporary directory and runs the packaged CMD with a mock installer. Use `Start-TrueGear.cmd -Check` to print the launch settings without starting CircuitLord. The tests use simulated game frames, a fake Player, a test OpenXR runtime and a mock installer. They cannot verify the game’s script compiler or how the vest feels. Check the version-specific Northstar bindings after game updates.
 
 ## Reading the log
 
