@@ -55,7 +55,7 @@ The report highlights events within 200 ms of controller feedback. Timing alone 
 
 Death and fatal falls use five consecutive 40 ms Shake tracks, one per row with four front and four back motors. Other effects use up to three tracks. Each effect is sent in one message to `ws://127.0.0.1:18233/v1/tact/`. A pattern lasts at most 200 ms. The queue holds 32 game events and discards requests older than 100 ms. A reset clears pending requests. Pulses already sent can finish.
 
-The OpenXR layer combines hands for 30 ms. A named effect takes priority and suppresses controller feedback for at least 95 ms. Forwarded controller pulses have a 180 ms cooldown. Menu vibrations can also reach the vest.
+The OpenXR layer combines hands for 30 ms. The left hand maps to 8, 12, 108 and 112. The right hand maps to 11, 15, 111 and 115. A combined pulse uses the highest amplitude and longest duration. A stop request removes the corresponding hand from pending feedback. A named effect takes priority and suppresses controller feedback for at least 95 ms. Forwarded controller pulses have a 180 ms cooldown. Menu vibrations can also reach the vest.
 
 ## Campaign saves
 
