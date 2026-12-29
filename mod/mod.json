@@ -1,6 +1,6 @@
 {
   "Name": "Titanfall2VR_truegear",
-  "Version": "0.2.0",
+  "Version": "0.2.1",
   "Description": "TrueGear Support for Titanfall 2 VR",
   "LoadPriority": 3,
   "RequiredOnClient": false,

@@ -49,7 +49,7 @@ def collisions(all_events, include_level):
 
 
 lines = subprocess.check_output([str(pathlib.Path('build')/'test'), *events]).splitlines()
-assert len(lines) == len(events)+2
+assert len(lines) == len(events)+5
 by_event = {}
 ids = set()
 for key,raw in zip(events,lines):
@@ -57,10 +57,13 @@ for key,raw in zip(events,lines):
     assert uid.startswith('TF2VR_'+key+'_') and uid not in ids
     ids.add(uid)
     by_event[key] = tracks
-    assert max(t['start_intensity'] for t in tracks) <= (100 if key=='body_hit' else 90)
-assert decode(lines[-2])[1][-1]['end_time']==110
-assert decode(lines[-2])[1][0]['index']==[101,102]
-assert decode(lines[-1])[1]==by_event['reload_magazine_in_l']  # one request through worker
+    if key not in {'body_hit','player_killed','falling_die'}:
+        assert max(t['start_intensity'] for t in tracks) <= 90
+assert decode(lines[-5])[1][-1]['end_time']==110
+assert decode(lines[-5])[1][0]['index']==[101,102]
+for raw,key in zip(lines[-4:],('player_killed','falling_die','zipline','reload_magazine_in_l')):
+    uid,tracks = decode(raw)
+    assert uid.startswith('TF2VR_'+key+'_') and tracks==by_event[key], key
 exact = collisions(by_event,True)
 shape = collisions(by_event,False)
 assert not exact and not shape, f'Collisions: exact={exact}, ignoring intensity={shape}'
@@ -81,6 +84,13 @@ assert by_event['recoil_shotgun_l'][-1]['end_time']==125
 assert by_event['recoil_automatic_r'][-1]['end_time']==65
 assert by_event['charge_railgun'][-1]['end_time']==80
 assert by_event['heartbeat'][0]['index']==[5,9]
+assert [t['start_intensity'] for t in by_event['player_killed']]==[100,50]
+assert [t['start_intensity'] for t in by_event['falling_die']]==[50,75,100]
+lower,upper = by_event['zipline']
+assert lower['end_time'] < upper['start_time']
+for track,row in ((lower,12),(upper,8)):
+    front = set(range(row,row+4))
+    assert set(track['index']) == front | {i+100 for i in front}
 for side in 'lr':
     def steps(action):
         return by_event['reload_'+action+'_'+side]
@@ -104,7 +114,7 @@ levels = {
     80: {'charge_rifle','charge_railgun','recoil_heavy','explosion','recoil_titan_rockets'},
     85: {'titan_hit','titan_destroyed'},
     90: {'recoil_shotgun'},
-    100: {'body_hit'}
+    100: {'body_hit','player_killed','falling_die'}
 }
 expected_level = {key:v for v,group in levels.items() for key in group}
 for key,tracks in by_event.items():
@@ -150,7 +160,8 @@ if '--isolated' in sys.argv:
             shutil.copyfile(path, pathlib.Path(work)/pathlib.Path(path).name)
         subprocess.run(['g++','-std=c++17','-Wall','-Wextra','-pthread','-I.',
                         'core_only.cpp','-o','core'],cwd=work,check=True)
-        data = subprocess.check_output(['./core',*events],cwd=work).splitlines()
+        core = pathlib.Path(work)/('core.exe' if sys.platform=='win32' else 'core')
+        data = subprocess.check_output([str(core),*events],cwd=work).splitlines()
     assert len(data)==40*len(events)
     errors = []
     variant_ids = {}

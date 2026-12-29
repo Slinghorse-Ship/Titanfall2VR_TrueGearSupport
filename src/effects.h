@@ -10,7 +10,11 @@ constexpr int kMinimumStrength = 14;
 constexpr int kControllerMax = 75;
 constexpr int kChargeMax = 80;
 constexpr int kEffectMax = 90;
-constexpr int kHitStrength = 100;
+constexpr int kFullStrength = 100;
+
+inline bool fullStrength(const std::string& key) {
+    return key=="body_hit" || key=="player_killed" || key=="falling_die";
+}
 
 // Each timeline is one Player request, never a set of delayed worker jobs.
 // Times are absolute offsets in ms. No phase outlives the 200 ms envelope.
@@ -28,8 +32,7 @@ inline int peak(const Pattern& pattern) {
     return result;
 }
 
-// Nominal strengths for a full, unattenuated event. Only body_hit
-// has evidence of a direct hit on the pilot. Preserve the headroom.
+// Nominal strengths for effects that scale with gain.
 inline int nominal(const std::string& key) {
     if (key.rfind("draw_",0)==0 || key=="grenade_take" || key=="grenade_store") return 28;
     if (key=="heartbeat" || key=="healing" || key=="player_spawned") return 32;
@@ -67,7 +70,7 @@ inline Pattern handPattern(const std::string& action, int hi, int mid, int lo) {
 
 inline Pattern timeline(const std::string& key, float gain, float yaw, float height) {
     const bool body = key=="body_hit";
-    int hi = body ? kHitStrength : int(std::round(std::clamp(
+    int hi = fullStrength(key) ? kFullStrength : int(std::round(std::clamp(
         gain * nominal(key), float(kMinimumStrength), float(kEffectMax))));
     if (key=="charge_railgun" || key=="charge_rifle_l" || key=="charge_rifle_r")
         hi = kMinimumStrength + int(std::round(std::min(gain,1.f) * (kChargeMax-kMinimumStrength)));
@@ -108,7 +111,9 @@ inline Pattern timeline(const std::string& key, float gain, float yaw, float hei
     if (key=="player_dodge") return {{0,85,hi,{8,11,108,111}}};
     if (key=="begin_wallrun") return {{0,55,mid,{12,15}}, {55,125,hi,{4,7}}};
     if (key=="end_wallrun") return {{0,55,hi,{104,107}}, {65,130,mid,{112,115}}};
-    if (key=="zipline") return {{0,45,hi,{0,103}}, {80,125,hi,{3,100}}};
+    // At latch-on, lift from lower to upper abdomen and the matching back rows.
+    if (key=="zipline") return {{0,65,hi,{12,13,14,15,112,113,114,115}},
+                                {90,155,hi,{8,9,10,11,108,109,110,111}}};
     if (key=="falling_die") return {{0,55,lo,{0,3,100,103}}, {55,110,mid,{8,11,108,111}},
                                     {110,190,hi,{16,19,116,119}}};
     if (key=="player_killed") return {{0,80,hi,{5,6,9,10,105,106}}, {130,195,lo,{5,9}}};
@@ -184,7 +189,7 @@ inline std::string base64(const std::string& data) {
 inline std::string message(const Pattern& pattern, const std::string& event) {
     if (event.empty() || event.size()>48 || event.find_first_not_of("abcdefghijklmnopqrstuvwxyz_0123456789") != std::string::npos) return {};
     if (pattern.empty() || pattern.size()>kMaxTracks || pattern.front().start!=0) return {};
-    const int ceiling = event=="body_hit" ? kHitStrength : kEffectMax;
+    const int ceiling = fullStrength(event) ? kFullStrength : kEffectMax;
     int previous = 0;
     std::string tracks;
     for (const auto& t : pattern) {
@@ -207,7 +212,7 @@ inline std::string message(const Pattern& pattern, const std::string& event) {
     }
     // For each recipe, first motor encodes sector and row. Peak and total
     // time determine all remaining variable values. Bump revision on edits.
-    std::string id = "TF2VR_" + event + "_v17_" + std::to_string(pattern.front().motors.front())
+    std::string id = "TF2VR_" + event + "_v18_" + std::to_string(pattern.front().motors.front())
         + "_" + std::to_string(peak(pattern)) + "_" + std::to_string(previous);
     auto body = R"({"name":")" + id + R"(","uuid":")" + id + R"(","keep":"False","priority":0,"tracks":[)" + tracks + "]}";
     return R"({"Method":"play_no_registered","Body":")" + base64(body) + "\"}";

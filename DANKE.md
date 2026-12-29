@@ -16,7 +16,7 @@ Thanks to **floh-bhaptics** for [Titanfall2VR_bhaptics 1.7.2](https://github.com
 
 ## Standalone version
 
-The [TrueGear branch](https://github.com/Slinghorse-Ship/Titanfall2VR_truegear/tree/0f88aea5c56fdc2c4240c47b6b7488d6223bf366) introduced the Player adapter, [61 vest effects](PATTERNS.md), controller forwarding, duplicate suppression and launchers. [Standalone 0.2.0](https://github.com/Slinghorse-Ship/Titanfall2VR_truegear/tree/fdf55f3d7fa55a2b46cba0ac201b82656d2fd740) added a new Northstar adapter, two new game scripts, local logging and a session report.
+TrueGear Support includes its own Northstar adapter, two game scripts, a TrueGear Player adapter and [61 vest effects](PATTERNS.md). The optional OpenXR layer forwards controller vibrations. The addon suppresses duplicate effects.
 
 Thanks to the players who tested recoil, hand placement and jumps. Their feedback helped tune the strength and move the jump effect to the back.
 

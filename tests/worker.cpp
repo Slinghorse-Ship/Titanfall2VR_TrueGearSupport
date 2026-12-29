@@ -19,7 +19,8 @@ int main(int argc, char** argv) {
             for (float duration : {.001f,.5f,1.f,1.5f,100.f}) {
                 auto pattern = tg::map(key,gain,duration,0,0);
                 assert(tg::peak(pattern)>=14);
-                assert(key=="body_hit" ? tg::peak(pattern)==100 : tg::peak(pattern)<=90);
+                const bool full = key=="body_hit" || key=="player_killed" || key=="falling_die";
+                assert(full ? tg::peak(pattern)==100 : tg::peak(pattern)<=90);
                 assert(!tg::message(pattern,key).empty());
             }
         }
@@ -36,11 +37,13 @@ int main(int argc, char** argv) {
     assert(tg::message({{0,100,13,{0}}},"impact").empty());
     assert(tg::message({{0,100,100,{0}}},"controller_l").empty());
     assert(tg::message({{0,100,100,{0}}},"impact").empty());
-    assert(!tg::message({{0,100,100,{0}}},"body_hit").empty());
-    assert(tg::message({{0,100,101,{0}}},"body_hit").empty());
+    for (auto key : {"body_hit","player_killed","falling_die"}) {
+        assert(!tg::message({{0,100,100,{0}}},key).empty());
+        assert(tg::message({{0,100,101,{0}}},key).empty());
+    }
     for (auto key : {"titan_unknown","draw_void_l","bad","reload_","recoil_fake_r"})
         assert(tg::map(key,1,1,0,0).empty());
-    for (auto key : {"body_hit","impact","shield_damage","titan_hit","heartbeat","explosion"}) {
+    for (auto key : {"body_hit","player_killed","falling_die","impact","shield_damage","titan_hit","heartbeat","explosion"}) {
         assert(tg::map(key,0,1,0,0).empty());
         assert(tg::map(key,-1,1,0,0).empty());
     }
@@ -110,9 +113,18 @@ int main(int argc, char** argv) {
     fail=false;
     until(Online);
     assert(sends==2);
+    assert(Submit("player_killed"));
+    assert(!Submit("falling_die")); // Same incident, delivered by both scripts.
+    until([]{return sends==3;});
+    ClearPending(); // Start a new life without waiting for the cooldown.
+    assert(Submit("falling_die"));
+    assert(!Submit("player_killed"));
+    until([]{return sends==4;});
+    assert(Submit("zipline"));
+    until([]{return sends==5;});
     blocked=true;
     assert(Submit("reload_magazine_in_l"));
-    until([]{return sends==3;});
+    until([]{return sends==6;});
     assert(!ClosePlayer());
     assert(!Submit("heartbeat"));
     blocked=false;
