@@ -1,7 +1,7 @@
 {
   "Name": "Titanfall2VR_truegear",
-  "Version": "0.2.6",
-  "Description": "TrueGear vest vibration for Titanfall 2 VR with 62 effects and optional Quest controller feedback via the launcher.",
+  "Version": "0.2.7",
+  "Description": "TrueGear vest vibration for Titanfall 2 VR with 62 effects and OpenXR Vibrations enabled by default through the launcher.",
   "LoadPriority": 3,
   "RequiredOnClient": false,
   "PluginDependencies": ["TF2VR_TRUEGEAR"],

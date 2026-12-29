@@ -254,7 +254,7 @@ inline std::string message(const Pattern& pattern, const std::string& event) {
     }
     // For each recipe, first motor encodes sector and row. Peak and total
     // time determine all remaining variable values. Bump revision on edits.
-    std::string id = "TF2VR_" + event + "_v21_" + std::to_string(pattern.front().motors.front())
+    std::string id = "TF2VR_" + event + "_v22_" + std::to_string(pattern.front().motors.front())
         + "_" + std::to_string(peak(pattern)) + "_" + std::to_string(previous);
     auto body = R"({"name":")" + id + R"(","uuid":")" + id + R"(","keep":"False","priority":0,"tracks":[)" + tracks + "]}";
     return R"({"Method":"play_no_registered","Body":")" + base64(body) + "\"}";

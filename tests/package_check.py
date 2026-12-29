@@ -28,7 +28,7 @@ with zipfile.ZipFile(package) as z:
     assert layer['name']=='XR_APILAYER_TF2VR_truegear'
     import posixpath
     relay = posixpath.normpath(posixpath.join(posixpath.dirname(xr),layer['library_path']))
-    assert relay==mod+'openxr/TF2VR_QuestHaptics.dll'
+    assert relay==mod+'openxr/TF2VR_OpenXRVibrations.dll'
     plugin, bridge = z.read(dll), z.read(relay)
     assert b'TrueGear Support\0' in plugin and b'TrueGear Player Standalone' not in plugin
     assert bridge.startswith(b'MZ') and bridge!=plugin
@@ -37,7 +37,7 @@ with zipfile.ZipFile(package) as z:
     assert b'TG_Play' in plugin and b'TG_Log' in plugin
     for old in [b'BH_Play',b'PT_Kick',b'ProTube',b'bhaptics']:
         assert old.lower() not in plugin.lower()
-    assert b'_v21_' in plugin and b'0.2.6' in plugin
+    assert b'_v22_' in plugin and b'0.2.7' in plugin
     assert b'CreateInterface' in plugin and b'xrNegotiateLoaderApiLayerInterface' not in plugin
     assert b'xrNegotiateLoaderApiLayerInterface' in bridge and b'TF2VR_BindHapticsV1' in bridge
     for forbidden in (b'CreateInterface', b'winhttp.dll', b'play_no_registered', b'Northstar.dll'):
@@ -49,7 +49,7 @@ with zipfile.ZipFile(package) as z:
 with zipfile.ZipFile(kit.parent/'TrueGear-Support.zip') as outer:
     docs = {'CREDITS.md','PATTERNS.md','Northstar-LICENSE.txt','README.md'}
     checksum = package.name+'.sha256'
-    files = docs | {'catalog.in', 'openxr/TF2VR_QuestHaptics.dll',
+    files = docs | {'catalog.in', 'openxr/TF2VR_OpenXRVibrations.dll',
                     'openxr/truegear-openxr.json', package.name, checksum}
     assert outer.testzip() is None
     assert sorted(outer.namelist()) == ['Start-TrueGear.cmd'] + sorted('TrueGear/'+f for f in files)
@@ -62,6 +62,6 @@ with zipfile.ZipFile(kit.parent/'TrueGear-Support.zip') as outer:
     with zipfile.ZipFile(package) as profile:
         for path in (xr, relay):
             assert outer.read('TrueGear/openxr/'+path.split('/')[-1])==profile.read(path)
-    for path in ('catalog.in', 'openxr/TF2VR_QuestHaptics.dll', 'openxr/truegear-openxr.json', package.name):
+    for path in ('catalog.in', 'openxr/TF2VR_OpenXRVibrations.dll', 'openxr/truegear-openxr.json', package.name):
         assert hashlib.sha256(outer.read('TrueGear/'+path)).hexdigest().encode() in cmd
 print('Local manifest, SHA-256, DLL and scripts OK')

@@ -4,7 +4,7 @@
 #include <windows.h>
 #include "haptics.h"
 #include "log.h"
-#include "effects.h"
+#include "controller_pulse.h"
 #include "player.h"
 #include <chrono>
 #include <condition_variable>
@@ -37,21 +37,12 @@ Movement jump, land;
 Clock::time_point death{}, shield{}, blast{}, stomp{};
 Clock::time_point titanLoss{}, dodge{}, windup{}, storeGrenade{};
 
-// OpenXR can emit a stream of short updates per hand. Collect a pair for
-// one frame and prefer any nearby named game pulse. Protected by guard.
-struct ControllerPulse {
-    unsigned hands = 0;
-    int strength[2]{}, ms[2]{};
-    Clock::time_point at{};
-};
-ControllerPulse pending;
-Clock::time_point quietUntil{};
+tg::ControllerPulse pending;
 unsigned controllerCount = 0;
 
 void clearEvents() {
     queue.clear();
     pending = {};
-    quietUntil = {};
     jump = land = {};
     death = shield = blast = stomp = {};
     titanLoss = dodge = windup = storeGrenade = {};
@@ -60,19 +51,16 @@ void clearEvents() {
 void flushController() {
     if (!pending.hands) return;
     auto now = Clock::now();
-    if (now - pending.at < 30ms) return;
-    if (now - pending.at > 100ms) logging::Info("drop controller stale");
-    else {
-        const auto hands = pending.hands;
-        tg::Track pulse{0, std::max(pending.ms[0],pending.ms[1]),
-                        std::max(pending.strength[0],pending.strength[1]), {}};
-        if (hands & 1) pulse.motors = {8,12,108,112};
-        if (hands & 2) pulse.motors.insert(pulse.motors.end(), {11,15,111,115});
-        queue.push_back({hands == 1 ? "controller_l" : hands == 2 ? "controller_r" : "controller_both",
-                         {std::move(pulse)}, pending.at, generation});
-        quietUntil = now + 180ms;
+    if (now < pending.ready) return;
+    if (now - pending.at > 100ms) {
+        logging::Info("drop controller stale");
+        pending.stop(3);
+        return;
     }
-    pending = {};
+    const auto hands = pending.hands;
+    auto pulse = pending.take(now);
+    queue.push_back({hands == 1 ? "controller_l" : hands == 2 ? "controller_r" : "controller_both",
+                     {std::move(pulse)}, pending.at, generation});
 }
 
 void run() {
@@ -94,13 +82,13 @@ void run() {
                     controllerCount = 0;
                     while (!stopping && player.connected()) {
                         auto deadline = Clock::now() + 25ms;
-                        if (pending.hands) deadline = std::min(deadline, pending.at + 30ms);
+                        if (pending.hands) deadline = std::min(deadline, pending.ready);
                         if (queue.empty()) wake.wait_until(lock, deadline);
                         if (stopping || !player.connected()) break;
                         if (!sawController && controllerCount) {
                             sawController = true;
                             lock.unlock();
-                            logging::Info("OpenXR controller vibration received");
+                            logging::Info("OpenXR Vibrations received");
                             lock.lock();
                             if (stopping || !player.connected()) break;
                         }
@@ -224,11 +212,7 @@ bool Submit(const char* name, float gain, float angle, float height, bool server
         *last=now;
     }
     if (pending.hands) logging::Info("drop controller named_event");
-    pending = {};
-    // A generic controller pulse must not mask the tail of a named cue.
-    // Named events such as shooting during a slide remain independent.
-    const auto quiet = std::max(95ms, std::chrono::milliseconds(pattern.back().end));
-    quietUntil = std::max(quietUntil, now + quiet);
+    pending.named(now, pattern.back().end);
     if (queue.size()>=32) {
         logging::Info("drop %s queue_full",queue.front().key.c_str());
         queue.pop_front();
@@ -246,25 +230,21 @@ void Controller(unsigned hands, float amplitude, int ms) {
     if (!online || stopping) { logging::Info("drop controller offline"); return; }
     ++controllerCount;
     const auto now = Clock::now();
-    if (now < quietUntil) { logging::Info("drop controller cooldown_or_game"); return; }
-    if (pending.hands) logging::Info("xr_merge previous=%u",pending.hands);
-    if (!pending.hands) pending.at = now;
-    pending.hands |= hands;
-    for (unsigned i=0; i<2; ++i) {
-        if (!(hands & (1u<<i))) continue;
-        pending.strength[i] = std::max({pending.strength[i], tg::kMinimumStrength, int(std::round(tg::kControllerMax*amplitude))});
-        pending.ms[i] = std::max(pending.ms[i], std::clamp(ms, 55, 110));
+    const auto previous = pending.hands;
+    if (!pending.add(now,hands,amplitude,ms)) {
+        logging::Info("drop controller cooldown_or_game");
+        return;
     }
+    if (previous) logging::Info("xr_merge previous=%u",previous);
     wake.notify_one();
 }
 
 void StopController(unsigned hands) {
     logging::Info("xr_stop hands=%u", hands);
     std::lock_guard lock(guard);
-    for (unsigned i=0; i<2; ++i)
-        if (hands & (1u<<i)) pending.strength[i] = pending.ms[i] = 0;
-    pending.hands &= ~hands;
-    if (!pending.hands) pending = {};
+    if (pending.hands & hands)
+        logging::Info("xr_cancel hands=%u",pending.hands & hands);
+    pending.stop(hands);
 }
 
 void ClearPending() {

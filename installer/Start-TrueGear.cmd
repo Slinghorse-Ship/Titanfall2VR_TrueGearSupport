@@ -26,7 +26,7 @@ if defined XR_API_LAYER_PATH goto conflict
 if defined XR_ENABLE_API_LAYERS goto conflict
 if not "%kit:;=%"=="%kit%" goto conflict
 for /f "delims=" %%F in ('dir /a:-d /b "openxr\*.json"') do if /i not "%%F"=="truegear-openxr.json" goto conflict
-call :verify "openxr\TF2VR_QuestHaptics.dll" @BRIDGE@
+call :verify "openxr\TF2VR_OpenXRVibrations.dll" @BRIDGE@
 if errorlevel 1 goto corrupt
 call :verify "openxr\truegear-openxr.json" @LAYER@
 if errorlevel 1 goto corrupt

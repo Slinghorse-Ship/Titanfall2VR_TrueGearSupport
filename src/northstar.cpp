@@ -91,7 +91,7 @@ Binding table[2][2]{};
 struct Lifecycle {
     virtual void init(HMODULE, const void*, bool) {
         logging::Open();
-        logging::Info("plugin_start version=0.2.6");
+        logging::Info("plugin_start version=0.2.7");
         feedback::StartPlayer();
     }
     virtual void finalize() {

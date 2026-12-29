@@ -22,7 +22,7 @@ def entry_for(package):
             raise ValueError("Unexpected addon name or version")
         expected = {
             "plugins/" + ADDON + ".dll", prefix + "mod.json",
-            prefix + "openxr/TF2VR_QuestHaptics.dll", prefix + "openxr/truegear-openxr.json",
+            prefix + "openxr/TF2VR_OpenXRVibrations.dll", prefix + "openxr/truegear-openxr.json",
             prefix + "Northstar-LICENSE.txt",
         }
         for script in meta["Scripts"]:

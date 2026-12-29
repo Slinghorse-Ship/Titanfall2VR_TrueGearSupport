@@ -16,7 +16,7 @@ Thanks to **floh-bhaptics** for [Titanfall2VR_bhaptics 1.7.2](https://github.com
 
 ## Standalone version
 
-TrueGear Support includes its own Northstar adapter, two game scripts, a TrueGear Player adapter and [62 vest effects](PATTERNS.md). The optional OpenXR layer forwards controller vibrations. The addon suppresses duplicate effects.
+TrueGear Support includes its own Northstar adapter, two game scripts, a TrueGear Player adapter and [62 vest effects](PATTERNS.md). OpenXR Vibrations forwards controller feedback by default through the launcher. The addon suppresses duplicate effects.
 
 Thanks to the players who tested recoil, hand placement and jumps. Their feedback helped tune the strength and move the jump effect to the back.
 

@@ -19,6 +19,20 @@ template<class F> void until(F ready) {
 }
 int main(int argc, char** argv) {
     using namespace feedback;
+    if (argc==2 && std::string(argv[1])=="--short-xr") {
+        available=true;
+        StartPlayer();
+        until(Online);
+        for (int i=0;i<10;++i) {
+            Controller(1,.12f,27);
+            Controller(2,.16f,27);
+            std::this_thread::sleep_for(14ms);
+            StopController(3);
+            std::this_thread::sleep_for(130ms);
+        }
+        assert(ClosePlayer());
+        return 0;
+    }
     if (argc==2 && std::string(argv[1])=="--observations") {
         available=true;
         StartPlayer();

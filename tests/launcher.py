@@ -88,7 +88,7 @@ int main(void) {
     assert not (work/'Start-TrueGear.exe').exists()
     run('-unknown',reject=True)
     run(custom=True,reject=True)
-    for file in (folder/'TF2VR_QuestHaptics.dll',folder/'truegear-openxr.json',package,kit/'catalog.in'):
+    for file in (folder/'TF2VR_OpenXRVibrations.dll',folder/'truegear-openxr.json',package,kit/'catalog.in'):
         original=file.read_bytes()
         file.write_bytes(b'changed')
         run(reject=True)

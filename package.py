@@ -10,7 +10,7 @@ kit = root / 'build' / 'TrueGear'
 kit.mkdir(parents=True, exist_ok=True)
 addon = 'Titanfall2VR_truegear'
 dll = pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else root/'build'/(addon+'.dll')
-layer = dll.with_name('TF2VR_QuestHaptics.dll')
+layer = dll.with_name('TF2VR_OpenXRVibrations.dll')
 if not layer.is_file():
     raise FileNotFoundError(f'Build {layer} alongside the Northstar plugin first')
 mod = root/'mod'

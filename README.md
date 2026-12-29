@@ -1,6 +1,6 @@
 # TrueGear Support
 
-TrueGear vest support for [CircuitLord’s Titanfall 2 VR mod](https://github.com/CircuitLord/CircuitLordVRModInstaller) with 62 game effects and **OpenXR controller feedback**.
+TrueGear vest support for [CircuitLord’s Titanfall 2 VR mod](https://github.com/CircuitLord/CircuitLordVRModInstaller) with 62 game effects and **OpenXR Vibrations**.
 
 ## Requirements
 
@@ -17,13 +17,13 @@ These steps apply to version 0.2.6 and later. For [0.2.5](https://github.com/Sli
 2. Run `Start-TrueGear.cmd` and select **Titanfall 2 VR → Addons → TrueGear Support → Install** or **Update**.
 3. Select **Launch in VR**. Use the same starter each time you play.
 
-The starter adds TrueGear to CircuitLord locally and enables OpenXR controller feedback by default, including on the first launch after an update. Use the regular CircuitLord installer to update the VR mod itself. The separate `Titanfall2VR_truegear.zip` is the addon payload for CircuitLord.
+The starter adds TrueGear to CircuitLord locally and enables OpenXR Vibrations by default, including on the first launch after an update. Use the regular CircuitLord installer to update the VR mod itself. The separate `Titanfall2VR_truegear.zip` is the addon payload for CircuitLord.
 
-### How OpenXR controller vibrations work
+### OpenXR Vibrations
 
-Your controllers still vibrate normally. This works with standard OpenXR haptic requests, including those sent to Quest controllers. The launcher also turns in-game OpenXR vibration requests into short vest pulses. A left-hand vibration uses two motors on the left abdomen and two on the left back. The right hand mirrors this. Both hands together, or a request with no hand specified, use all eight motors.
+Your controllers keep their normal feedback. The addon also sends short vest pulses for OpenXR vibrations, including rumble in cutscenes. A left-hand signal uses two motors on the left abdomen and two on the left back. The right hand mirrors this. Both hands together or an unspecified hand use all eight motors.
 
-The pulse follows the requested strength and duration within a range of 14–75% and 55–110 ms. A nearby game effect takes priority to avoid double pulses. Menu vibrations can also reach the vest. To keep only the game effects for one session, run `Start-TrueGear.cmd -NoControllerHaptics`.
+Game effects take priority to prevent double pulses. Menu vibrations can also reach the vest. For one session without controller feedback on the vest, run `Start-TrueGear.cmd -NoControllerHaptics`.
 
 ## What you’ll feel
 

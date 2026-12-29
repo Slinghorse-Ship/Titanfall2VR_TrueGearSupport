@@ -5,6 +5,8 @@ set -eu
 python3 openxr_headers.py
 g++ -std=c++17 -Wall -Wextra -pthread -Itests/mock -Isrc tests/worker.cpp src/haptics.cpp -o build/test
 g++ -std=c++17 -Wall -Wextra -pthread -Itests/mock -Isrc -Ibuild/include tests/controller.cpp src/haptics.cpp src/controller.cpp openxr/controller.cpp -o build/controller-test
+g++ -std=c++17 -Wall -Wextra -Isrc tests/pulses.cpp -o build/pulses
+build/pulses
 python3 tests/check.py --isolated
 sh tests/loader/test.sh
 sh tests/plugin.sh

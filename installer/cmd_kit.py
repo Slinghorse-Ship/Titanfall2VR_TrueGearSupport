@@ -27,7 +27,7 @@ def render(package, base):
     with zipfile.ZipFile(package) as archive:
         for token, binary in {
             "CATALOG": data, "ARCHIVE": package.read_bytes(),
-            "BRIDGE": archive.read(folder+"TF2VR_QuestHaptics.dll"),
+            "BRIDGE": archive.read(folder+"TF2VR_OpenXRVibrations.dll"),
             "LAYER": archive.read(folder+"truegear-openxr.json"),
         }.items():
             cmd = cmd.replace(f"@{token}@", hashlib.sha256(binary).hexdigest())
@@ -48,7 +48,7 @@ def build_kit(package, catalog=None):
         kit.writestr('TrueGear/catalog.in', template)
         # Reuse the exact layer that ships in the profile. It must be readable
         # before CircuitLord has installed or updated any game files.
-        for file in ('TF2VR_QuestHaptics.dll', 'truegear-openxr.json'):
+        for file in ('TF2VR_OpenXRVibrations.dll', 'truegear-openxr.json'):
             kit.writestr('TrueGear/openxr/'+file, profile.read(f'mods/{ADDON}/openxr/'+file))
         for file in (package, package.with_suffix('.zip.sha256'), root/'README.md',
                      root/'CREDITS.md', root/'PATTERNS.md', root/'Northstar-LICENSE.txt'):

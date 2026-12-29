@@ -82,6 +82,16 @@ for raw,key in zip(burst,['player_slide'] + ['recoil_automatic_r']*18):
     assert uid.startswith('TF2VR_'+key+'_') and tracks==by_event[key]
 print('Slide and all 18 automatic shots delivered with overlapping controller input')
 
+short = subprocess.check_output([str(pathlib.Path('build')/'test'),'--short-xr'],timeout=10).splitlines()
+# Allow occasional late wake-ups under heavy CI load. A stop still cancels
+# pending work even when the worker misses a frame.
+assert 7 <= len(short) <= 10, len(short)
+for raw in short:
+    uid,tracks = decode(raw)
+    assert uid.startswith('TF2VR_controller_both_') and len(tracks)==1
+    assert tracks[0]['start_intensity']==30 and tracks[0]['end_time']==75
+print('Short OpenXR signals forwarded before release:',len(short),'of 10')
+
 recovered = subprocess.check_output([str(pathlib.Path('build')/'test'),'--overload'],timeout=15).splitlines()
 assert [decode(raw)[1] for raw in recovered]==[by_event['player_land'],by_event['player_slide']]
 print('Blocked transport dropped 18 overflow and 32 stale events, then recovered')
@@ -213,9 +223,9 @@ print(len(events), 'unique Shake timelines even without strength; mirrored hands
 xr = subprocess.check_output([str(pathlib.Path("build")/"controller-test")]).splitlines()
 assert len(xr)==8
 for line,(event,indices,power,ms) in zip(xr[:3],[
-    ("controller_l",[8,12,108,112],14,55),
+    ("controller_l",[8,12,108,112],24,75),
     ("controller_r",[11,15,111,115],75,110),
-    ("controller_both",[8,12,108,112,11,15,111,115],68,110)
+    ("controller_both",[8,12,108,112,11,15,111,115],71,110)
 ]):
     envelope = json.loads(line)
     assert envelope["Method"]=="play_no_registered"

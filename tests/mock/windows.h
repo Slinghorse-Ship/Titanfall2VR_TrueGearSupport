@@ -35,7 +35,7 @@ inline MockProc mockBind = nullptr;
 inline bool mockLoaded = false;
 inline unsigned mockReferences = 0;
 inline bool GetModuleHandleExW(unsigned, const wchar_t* name, HMODULE* out) {
-    if (!mockLoaded || std::wcscmp(name,L"TF2VR_QuestHaptics.dll")) return false;
+    if (!mockLoaded || std::wcscmp(name,L"TF2VR_OpenXRVibrations.dll")) return false;
     *out = &mockReferences;
     ++mockReferences;
     return true;
