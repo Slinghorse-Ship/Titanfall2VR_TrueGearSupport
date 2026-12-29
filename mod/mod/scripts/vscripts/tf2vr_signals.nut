@@ -101,7 +101,7 @@ function TG_Rising( state, key, n )
     return n > old
 }
 
-function TG_Inventory( s, side, now )
+void function TG_Inventory( var s, string side, float now )
 {
     if ( TG_Rising( s, "draw", GetConVarInt( "tf2vr_gun_ack" ) ) )
     {
@@ -139,14 +139,14 @@ string function TG_Kick( string id )
     return "recoil_rifle_"
 }
 
-function TG_Weapon( s, p, weapon, side, now )
+void function TG_Weapon( var s, entity p, entity weapon, string side, float now )
 {
     if ( !IsValid( weapon ) )
     {
         s.gun <- null
         return
     }
-    local id = weapon.GetWeaponClassName()
+    string id = weapon.GetWeaponClassName()
     local ammo = weapon.GetWeaponPrimaryClipCount()
     local gate = weapon.GetNextAttackAllowedTime()
     local titan = p.IsTitan()
@@ -175,7 +175,7 @@ function TG_Weapon( s, p, weapon, side, now )
     local shot = spent > 0
     if ( chargingGun )
     {
-        local fraction = weapon.GetWeaponChargeFraction()
+        float fraction = weapon.GetWeaponChargeFraction()
         local held = rail ? weapon.IsWeaponInAds() : p.IsInputCommandHeld( IN_ATTACK )
         shot = shot || (s.loading && advanced && p.IsInputCommandHeld( IN_ATTACK ))
         if ( !shot && held && fraction > 0.0 && TG_Due( s, "chargeAt", now, 0.10 ) )
@@ -192,7 +192,7 @@ function TG_Weapon( s, p, weapon, side, now )
         TG_Cue( TG_Kick( id ) + side )
 }
 
-function TG_Ability( id, center )
+string function TG_Ability( string id, bool center )
 {
     if ( id.find( "vortex_shield" ) != null || id == "mp_titanability_particle_wall"
          || id == "mp_titanability_gun_shield" || id == "mp_titanweapon_heat_shield" )
@@ -203,9 +203,9 @@ function TG_Ability( id, center )
     return center ? "titan_tactical" : ""
 }
 
-function TG_Titan( s, p, active, now )
+void function TG_Titan( var s, entity p, entity active, float now )
 {
-    local soul = p.GetTitanSoul()
+    entity soul = p.GetTitanSoul()
     if ( IsValid( soul ) )
     {
         local ready = IsCoreChargeAvailable( p, soul )
@@ -215,10 +215,10 @@ function TG_Titan( s, p, active, now )
         if ( TG_Changed( s, "core", firing ) && firing )
             TG_Cue( "titan_core_active" )
     }
-    local core = p.GetOffhandWeapon( OFFHAND_EQUIPMENT )
+    entity core = p.GetOffhandWeapon( OFFHAND_EQUIPMENT )
     if ( IsValid( core ) )
     {
-        local charge = core.GetWeaponChargeFraction()
+        float charge = core.GetWeaponChargeFraction()
         if ( charge > 0.0 && charge < 1.0 && TG_Due( s, "coreAt", now, 0.20 ) )
             TG_Play( "titan_core_charge", charge, 0.0, 0.0 )
     }
@@ -233,16 +233,16 @@ function TG_Titan( s, p, active, now )
     local striking = p.PlayerMelee_IsAttackActive()
     if ( TG_Changed( s, "melee", striking ) && striking )
         TG_Cue( "titan_melee" )
-    local center = p.GetOffhandWeapon( OFFHAND_TITAN_CENTER )
-    foreach ( offhand in p.GetOffhandWeapons() )
+    entity center = p.GetOffhandWeapon( OFFHAND_TITAN_CENTER )
+    foreach ( entity offhand in p.GetOffhandWeapons() )
     {
         if ( !IsValid( offhand ) )
             continue
-        local id = offhand.GetWeaponClassName()
+        string id = offhand.GetWeaponClassName()
         local clip = offhand.GetWeaponPrimaryClipCount()
         local next = offhand.GetNextAttackAllowedTime()
         local selected = offhand == active
-        local cue = TG_Ability( id, offhand == center )
+        string cue = TG_Ability( id, offhand == center )
         if ( !(id in s) || s[id].weapon != offhand )
         {
             s[id] <- {weapon=offhand, ammo=clip, gate=next, selected=selected}
@@ -338,7 +338,7 @@ void function TG_Monitor()
     while ( true )
     {
         WaitFrame()
-        local pilot = TG_Local()
+        entity pilot = TG_Local()
         if ( pilot == null || !IsAlive( pilot ) )
         {
             if ( state != null )
@@ -350,7 +350,7 @@ void function TG_Monitor()
             }
             continue
         }
-        local now = Time()
+        float now = Time()
         local titan = pilot.IsTitan()
         if ( state == null || state.pilot != pilot || state.titan != titan || now - state.last > 0.5 || now < state.last )
         {
@@ -362,8 +362,8 @@ void function TG_Monitor()
             state = { pilot=pilot, titan=titan, last=now, timeMap=timeline }
         }
         state.last = now
-        local side = TF2VR_WeaponHand() == 0 ? "l" : "r"
-        local weapon = pilot.GetActiveWeapon()
+        string side = TF2VR_WeaponHand() == 0 ? "l" : "r"
+        entity weapon = pilot.GetActiveWeapon()
         TG_Vitals( state, pilot, now )
         TG_Motion( state, pilot, now )
         if ( !titan )
@@ -388,12 +388,12 @@ void function TG_Nearby( entity npc )
         WaitFrame()
         if ( !IsValid( npc ) || !IsAlive( npc ) )
             continue
-        local p = TG_Local()
+        entity p = TG_Local()
         if ( p == null || !IsAlive( p ) )
             continue
-        local origin = npc.GetOrigin()
-        local distance = Distance( origin, p.GetOrigin() )
-        local now = Time()
+        vector origin = npc.GetOrigin()
+        float distance = Distance( origin, p.GetOrigin() )
+        float now = Time()
         local v = npc.GetVelocity()
         if ( v.z < -620.0 )
         {
@@ -424,16 +424,16 @@ void function TG_Blast( entity grenade )
 {
     local id = grenade.ProjectileGetWeaponClassName()
     local born = Time()
-    local end = grenade.GetOrigin()
+    vector end = grenade.GetOrigin()
     while ( IsValid( grenade ) )
     {
         end = grenade.GetOrigin()
         WaitFrame()
     }
-    local p = TG_Local()
+    entity p = TG_Local()
     if ( p == null || !IsAlive( p ) )
         return
-    local dist = Distance( end, p.GetOrigin() )
+    float dist = Distance( end, p.GetOrigin() )
     TG_Log( "projectile_end " + id + " range=" + dist )
     if ( dist < 900.0 && Time() - born > 0.12 && (id.find( "frag" ) != null || id.find( "satchel" ) != null) )
         TG_Play( "explosion", 1.0 - dist/1100.0, TG_Direction( p, end ), 0.0 )

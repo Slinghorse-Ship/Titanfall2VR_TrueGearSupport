@@ -2,6 +2,24 @@
 This exercises branches and state transitions, not Respawn's type checker."""
 import pathlib, re, subprocess, sys, tempfile
 root = pathlib.Path('mod/mod/scripts/vscripts')
+# Stock Squirrel has no Respawn type checker. Check the original declarations
+# before translating them, especially where a dynamic value reached TG_Kick.
+client = (root/'tf2vr_signals.nut').read_text()
+for helper, args, declarations in [
+    ('TG_Weapon', ('entity weapon', 'string side'), ('string id', 'float fraction')),
+    ('TG_Inventory', ('string side',), ()),
+    ('TG_Titan', ('entity p', 'entity active'), ('entity soul', 'string id', 'string cue', 'float charge')),
+    ('TG_Monitor', (), ('entity pilot', 'entity weapon', 'string side')),
+    ('TG_Nearby', ('entity npc',), ('entity p', 'vector origin', 'float distance')),
+    ('TG_Blast', ('entity grenade',), ('entity p', 'vector end', 'float dist')),
+]:
+    block = client.split('function '+helper+'(', 1)[1].split('\n}', 1)[0]
+    params = block.split(')', 1)[0]
+    for arg in args:
+        assert arg in params, f'{helper} needs a typed parameter: {arg}'
+    for decl in declarations:
+        assert re.search(r'^\s*'+decl+r'\s*=', block, re.M), f'{helper} needs {decl}'
+assert re.search(r'string function TG_Ability\(\s*string id,\s*bool center\s*\)',client)
 src = '\n'.join(p.read_text() for p in sorted(root.glob('*.nut')))
 src = re.sub(r'#else.*?#endif', '', src, flags=re.S)
 src = re.sub(r'^(?:untyped|global function .*|#.*)$','',src,flags=re.M)
