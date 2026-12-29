@@ -58,16 +58,16 @@ Each row starts with an observed simulated action. The test sends its first samp
 | `reload_rack_r` | M C P | 2/2 | 0–45 @ 38 → 90–145 @ 29 | Rack counter rises. Two separated shoulder taps. |
 | `charge_rifle_l` | M C P | 2/2 | 0–40 @ 35 → 40–80 @ 47 | Held charge. Pull forward every 100 ms while charging. |
 | `charge_rifle_r` | M C P | 2/2 | 0–40 @ 35 → 40–80 @ 47 | Held charge. Pull forward every 100 ms while charging. |
-| `recoil_automatic_l` | M C P | 3/2 | 0–30 @ 50 → 30–55 @ 38 | Automatic shot. Brief chest to back tap for bursts. |
-| `recoil_automatic_r` | M C P | 3/2 | 0–30 @ 50 → 30–55 @ 38 | Automatic shot. Brief chest to back tap for bursts. |
-| `recoil_pistol_l` | M C P | 2/1 | 0–45 @ 60 → 45–80 @ 45 | Pistol shot. Narrow tap and small rear echo. |
-| `recoil_pistol_r` | M C P | 2/1 | 0–45 @ 60 → 45–80 @ 45 | Pistol shot. Narrow tap and small rear echo. |
-| `recoil_rifle_l` | M C P | 4/3 | 0–55 @ 70 → 55–95 @ 53 | Rifle shot. Broader chest pulse with a shoulder tail. |
-| `recoil_rifle_r` | M C P | 4/3 | 0–55 @ 70 → 55–95 @ 53 | Rifle shot. Broader chest pulse with a shoulder tail. |
-| `recoil_heavy_l` | M C P | 4/6 | 0–55 @ 80 → 55–110 @ 60 → 110–155 @ 40 | Heavy shot. Carry a long pulse down the back. |
-| `recoil_heavy_r` | M C P | 4/6 | 0–55 @ 80 → 55–110 @ 60 → 110–155 @ 40 | Heavy shot. Carry a long pulse down the back. |
-| `recoil_shotgun_l` | M C P | 6/6 | 0–50 @ 90 → 50–95 @ 68 → 95–125 @ 45 | Shotgun shot. Strong chest onset with a short flank tail. |
-| `recoil_shotgun_r` | M C P | 6/6 | 0–50 @ 90 → 50–95 @ 68 → 95–125 @ 45 | Shotgun shot. Strong chest onset with a short flank tail. |
+| `recoil_automatic_l` | M C P | 3/2 | 0–55 @ 72 | Automatic shot. One short tap on both panels per shot. |
+| `recoil_automatic_r` | M C P | 3/2 | 0–55 @ 72 | Automatic shot. One short tap on both panels per shot. |
+| `recoil_pistol_l` | M C P | 2/3 | 0–70 @ 78 → 70–105 @ 59 | Pistol shot. Narrow two-panel tap and a high rear echo. |
+| `recoil_pistol_r` | M C P | 2/3 | 0–70 @ 78 → 70–105 @ 59 | Pistol shot. Narrow two-panel tap and a high rear echo. |
+| `recoil_rifle_l` | M C P | 4/3 | 0–75 @ 82 → 75–115 @ 62 | Rifle shot. Wide chest and shoulder tap with a rear tail. |
+| `recoil_rifle_r` | M C P | 4/3 | 0–75 @ 82 → 75–115 @ 62 | Rifle shot. Wide chest and shoulder tap with a rear tail. |
+| `recoil_heavy_l` | M C P | 4/6 | 0–80 @ 86 → 80–130 @ 65 → 130–155 @ 43 | Heavy shot. Broad two-panel pulse that fades down the back. |
+| `recoil_heavy_r` | M C P | 4/6 | 0–80 @ 86 → 80–130 @ 65 → 130–155 @ 43 | Heavy shot. Broad two-panel pulse that fades down the back. |
+| `recoil_shotgun_l` | M C P | 6/6 | 0–90 @ 90 → 90–145 @ 68 → 145–180 @ 45 | Shotgun shot. Strongest two-panel pulse, spreading to the flank. |
+| `recoil_shotgun_r` | M C P | 6/6 | 0–90 @ 90 → 90–145 @ 68 → 145–180 @ 45 | Shotgun shot. Strongest two-panel pulse, spreading to the flank. |
 
 ## Limits and evidence
 

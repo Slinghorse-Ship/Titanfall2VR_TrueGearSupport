@@ -59,7 +59,7 @@ int main(void) {
         assert len(entries)==2 and entries[0]==existing
         assert entries[1]['name']=='TrueGear Support'
         assert entries[1]['repository']=='https://github.com/Slinghorse-Ship/Titanfall2VR_TrueGearSupport'
-        assert entries[1]['version']=='0.2.5' and entries[1]['url']==package.as_uri()
+        assert entries[1]['version']=='0.2.6' and entries[1]['url']==package.as_uri()
         assert entries[1]['sha256']==hashlib.sha256(package.read_bytes()).hexdigest()
         return path,layer,off
 

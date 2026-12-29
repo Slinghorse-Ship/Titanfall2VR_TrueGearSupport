@@ -61,12 +61,14 @@ inline int nominal(const std::string& key) {
     if (key.rfind("reload_",0)==0 || key=="timeshift_charge") return 38;
     if (key=="zipline" || key=="begin_wallrun" || key=="end_wallrun") return 42;
     if (key=="titan_footstep" || key=="player_mantle" || key=="grenade_throw") return 45;
-    if (key.rfind("recoil_automatic_",0)==0) return 50;
+    if (key.rfind("recoil_automatic_",0)==0) return 72;
     if (key=="shield_damage" || key=="player_dodge" || key=="timeshift") return 55;
-    if (key.rfind("recoil_pistol_",0)==0) return 60;
+    if (key.rfind("recoil_pistol_",0)==0) return 78;
+    if (key.rfind("recoil_rifle_",0)==0) return 82;
+    if (key.rfind("recoil_heavy_",0)==0) return 86;
     if (key=="impact" || key=="recoil_titan" || key=="titan_flight") return 65;
     if (key=="player_land" || key=="titanfall") return 75;
-    if (key.rfind("recoil_heavy_",0)==0 || key=="recoil_titan_rockets" || key=="explosion") return 80;
+    if (key=="recoil_titan_rockets" || key=="explosion") return 80;
     if (key=="titan_hit" || key=="titan_destroyed") return 85;
     if (key.rfind("recoil_shotgun_",0)==0) return kEffectMax;
     return 70;
@@ -82,15 +84,16 @@ inline Pattern handPattern(const std::string& action, int hi, int mid, int lo) {
     if (action=="reload_magazine_out") return {{0,45,hi,{4,5,104}}, {55,100,mid,{8,108}}, {105,150,lo,{12,112}}};
     if (action=="reload_magazine_in") return {{0,45,lo,{12,112}}, {45,90,mid,{8,108}}, {105,165,hi,{4,5,104}}};
     if (action=="reload_rack") return {{0,45,hi,{0,100,104}}, {90,145,mid,{0,1}}};
-    // Chest to shoulder blade, always on the weapon side. Automatic fire
-    // fits a 55 ms shot interval. Charging travels in the opposite direction.
-    if (action=="recoil_automatic") return {{0,30,hi,{0,1,4}}, {30,55,mid,{100,104}}};
-    if (action=="recoil_pistol") return {{0,45,hi,{0,1}}, {45,80,mid,{100}}};
-    if (action=="recoil_rifle") return {{0,55,hi,{0,1,4,5}}, {55,95,mid,{100,104,105}}};
-    if (action=="recoil_heavy") return {{0,55,hi,{0,1,4,5}}, {55,110,mid,{100,101,104,105}},
-                                       {110,155,lo,{108,109}}};
-    if (action=="recoil_shotgun") return {{0,50,hi,{0,1,4,5}}, {50,95,mid,{100,101,104,105}},
-                                         {95,125,lo,{8,9,108,109}}};
+    // Start both panels together so a short shot never relies on a delayed
+    // rear phase. Keep bursts within 55 ms. Slower cues get a wider onset
+    // and a longer tail, with the largest footprint reserved for the shotgun.
+    if (action=="recoil_automatic") return {{0,55,hi,{0,1,4,100,104}}};
+    if (action=="recoil_pistol") return {{0,70,hi,{0,1,100,104}}, {70,105,mid,{100,101}}};
+    if (action=="recoil_rifle") return {{0,75,hi,{0,1,4,5,100,104}}, {75,115,mid,{100,104,105}}};
+    if (action=="recoil_heavy") return {{0,80,hi,{0,1,4,5,100,104,105}}, {80,130,mid,{100,101,104,105}},
+                                       {130,155,lo,{108,109}}};
+    if (action=="recoil_shotgun") return {{0,90,hi,{0,1,4,5,100,101,104,105}},
+                                         {90,145,mid,{4,5,104,105,108,109}}, {145,180,lo,{8,9,108,109}}};
     if (action=="charge_rifle") return {{0,40,mid,{100,104}}, {40,80,hi,{0,4}}};
     return {};
 }
@@ -251,7 +254,7 @@ inline std::string message(const Pattern& pattern, const std::string& event) {
     }
     // For each recipe, first motor encodes sector and row. Peak and total
     // time determine all remaining variable values. Bump revision on edits.
-    std::string id = "TF2VR_" + event + "_v20_" + std::to_string(pattern.front().motors.front())
+    std::string id = "TF2VR_" + event + "_v21_" + std::to_string(pattern.front().motors.front())
         + "_" + std::to_string(peak(pattern)) + "_" + std::to_string(previous);
     auto body = R"({"name":")" + id + R"(","uuid":")" + id + R"(","keep":"False","priority":0,"tracks":[)" + tracks + "]}";
     return R"({"Method":"play_no_registered","Body":")" + base64(body) + "\"}";

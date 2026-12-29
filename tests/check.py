@@ -122,13 +122,19 @@ for t in slide:
             assert set(t['index']).isdisjoint(landing['index'])
 assert by_event['recoil_titan'][-1]['end_time']==100
 assert by_event['recoil_titan_rockets'][-1]['end_time']==140
-assert by_event['recoil_shotgun_l'][-1]['end_time']==125
 for side in 'lr':
-    for weapon,power,duration in [('automatic',50,55),('pistol',60,80),('rifle',70,95),
-                                  ('heavy',80,155),('shotgun',90,125)]:
+    previous = 0
+    for weapon,power,duration,onset in [('automatic',72,55,55),('pistol',78,105,70),
+                                        ('rifle',82,115,75),('heavy',86,155,80),('shotgun',90,180,90)]:
         kick = by_event['recoil_'+weapon+'_'+side]
-        assert max(kick[0]['index'])<8 and min(kick[1]['index'])>=100
-        assert kick[0]['start_intensity']==power and kick[-1]['end_time']==duration
+        first = kick[0]
+        assert first['end_time']==onset and first['start_intensity']==power
+        assert sum(m<8 for m in first['index'])>=2 and sum(100<=m<108 for m in first['index'])>=2
+        assert kick[-1]['end_time']==duration
+        # Compare the programmed envelopes, not a prediction of felt strength.
+        weight = sum((t['end_time']-t['start_time'])*len(t['index'])*t['start_intensity'] for t in kick)
+        assert weight>previous, weapon
+        previous = weight
         for a,b in zip(kick,kick[1:]):
             assert a['end_time']==b['start_time'] and a['start_intensity']>b['start_intensity']
     charge = by_event['charge_rifle_'+side]
@@ -177,12 +183,14 @@ levels = {
     38: {'reload_magazine_in','reload_magazine_out','reload_rack','timeshift_charge'},
     42: {'zipline','begin_wallrun','end_wallrun'},
     45: {'titan_footstep','player_mantle','grenade_throw'},
-    50: {'recoil_automatic'},
+    72: {'recoil_automatic'},
     55: {'shield_damage','player_dodge','timeshift'},
-    60: {'recoil_pistol'},
+    78: {'recoil_pistol'},
+    82: {'recoil_rifle'},
+    86: {'recoil_heavy'},
     65: {'impact','recoil_titan','titan_flight'},
     75: {'player_land','titanfall'},
-    80: {'charge_rifle','charge_railgun','recoil_heavy','explosion','recoil_titan_rockets'},
+    80: {'charge_rifle','charge_railgun','explosion','recoil_titan_rockets'},
     85: {'titan_hit','titan_destroyed'},
     90: {'recoil_shotgun'},
     100: {'body_hit','player_killed','falling_die'}

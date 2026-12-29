@@ -34,16 +34,16 @@ Left and right are from the wearer’s perspective. Motors 0–19 are on the fro
 | Mantle | `player_mantle` | 0–50 ms · 45 · 0 3 100 103 → 50–105 ms · 45 · 104 107 108 111 → 105–165 ms · 34 · 9 10 13 14 |
 | Slide | `player_slide` | 0–60 ms · 53 · 13 14 17 18 → 60–120 ms · 70 · 12 15 112 115 → 120–200 ms · 53 · 113 114 116 117 118 119 |
 | Spawn | `player_spawned` | 0–120 ms · 32 · 5 6 9 10 |
-| Automatic or burst fire, left | `recoil_automatic_l` | 0–30 ms · 50 · 0 1 4 → 30–55 ms · 38 · 100 104 |
-| Automatic or burst fire, right | `recoil_automatic_r` | 0–30 ms · 50 · 3 2 7 → 30–55 ms · 38 · 103 107 |
-| Heavy weapon, left | `recoil_heavy_l` | 0–55 ms · 80 · 0 1 4 5 → 55–110 ms · 60 · 100 101 104 105 → 110–155 ms · 40 · 108 109 |
-| Heavy weapon, right | `recoil_heavy_r` | 0–55 ms · 80 · 3 2 7 6 → 55–110 ms · 60 · 103 102 107 106 → 110–155 ms · 40 · 111 110 |
-| Pistol, left | `recoil_pistol_l` | 0–45 ms · 60 · 0 1 → 45–80 ms · 45 · 100 |
-| Pistol, right | `recoil_pistol_r` | 0–45 ms · 60 · 3 2 → 45–80 ms · 45 · 103 |
-| Rifle, left | `recoil_rifle_l` | 0–55 ms · 70 · 0 1 4 5 → 55–95 ms · 53 · 100 104 105 |
-| Rifle, right | `recoil_rifle_r` | 0–55 ms · 70 · 3 2 7 6 → 55–95 ms · 53 · 103 107 106 |
-| Shotgun, left | `recoil_shotgun_l` | 0–50 ms · 90 · 0 1 4 5 → 50–95 ms · 68 · 100 101 104 105 → 95–125 ms · 45 · 8 9 108 109 |
-| Shotgun, right | `recoil_shotgun_r` | 0–50 ms · 90 · 3 2 7 6 → 50–95 ms · 68 · 103 102 107 106 → 95–125 ms · 45 · 11 10 111 110 |
+| Automatic or burst fire, left | `recoil_automatic_l` | 0–55 ms · 72 · 0 1 4 100 104 |
+| Automatic or burst fire, right | `recoil_automatic_r` | 0–55 ms · 72 · 3 2 7 103 107 |
+| Heavy weapon, left | `recoil_heavy_l` | 0–80 ms · 86 · 0 1 4 5 100 104 105 → 80–130 ms · 65 · 100 101 104 105 → 130–155 ms · 43 · 108 109 |
+| Heavy weapon, right | `recoil_heavy_r` | 0–80 ms · 86 · 3 2 7 6 103 107 106 → 80–130 ms · 65 · 103 102 107 106 → 130–155 ms · 43 · 111 110 |
+| Pistol, left | `recoil_pistol_l` | 0–70 ms · 78 · 0 1 100 104 → 70–105 ms · 59 · 100 101 |
+| Pistol, right | `recoil_pistol_r` | 0–70 ms · 78 · 3 2 103 107 → 70–105 ms · 59 · 103 102 |
+| Rifle, left | `recoil_rifle_l` | 0–75 ms · 82 · 0 1 4 5 100 104 → 75–115 ms · 62 · 100 104 105 |
+| Rifle, right | `recoil_rifle_r` | 0–75 ms · 82 · 3 2 7 6 103 107 → 75–115 ms · 62 · 103 107 106 |
+| Shotgun, left | `recoil_shotgun_l` | 0–90 ms · 90 · 0 1 4 5 100 101 104 105 → 90–145 ms · 68 · 4 5 104 105 108 109 → 145–180 ms · 45 · 8 9 108 109 |
+| Shotgun, right | `recoil_shotgun_r` | 0–90 ms · 90 · 3 2 7 6 103 102 107 106 → 90–145 ms · 68 · 7 6 107 106 111 110 → 145–180 ms · 45 · 11 10 111 110 |
 | Titan gunfire | `recoil_titan` | 0–45 ms · 65 · 0 3 4 7 → 45–100 ms · 49 · 100 103 104 107 |
 | Shoulder rockets | `recoil_titan_rockets` | 0–50 ms · 80 · 0 3 100 103 → 70–110 ms · 60 · 104 105 106 107 → 110–140 ms · 40 · 108 111 |
 | Insert magazine, left | `reload_magazine_in_l` | 0–45 ms · 19 · 12 112 → 45–90 ms · 29 · 8 108 → 105–165 ms · 38 · 4 5 104 |

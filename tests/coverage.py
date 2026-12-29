@@ -58,11 +58,11 @@ handed = {
     'reload_magazine_in': 'Clip count rises. Climb the flank with a final seating tap.',
     'reload_rack': 'Rack counter rises. Two separated shoulder taps.',
     'charge_rifle': 'Held charge. Pull forward every 100 ms while charging.',
-    'recoil_automatic': 'Automatic shot. Brief chest to back tap for bursts.',
-    'recoil_pistol': 'Pistol shot. Narrow tap and small rear echo.',
-    'recoil_rifle': 'Rifle shot. Broader chest pulse with a shoulder tail.',
-    'recoil_heavy': 'Heavy shot. Carry a long pulse down the back.',
-    'recoil_shotgun': 'Shotgun shot. Strong chest onset with a short flank tail.',
+    'recoil_automatic': 'Automatic shot. One short tap on both panels per shot.',
+    'recoil_pistol': 'Pistol shot. Narrow two-panel tap and a high rear echo.',
+    'recoil_rifle': 'Rifle shot. Wide chest and shoulder tap with a rear tail.',
+    'recoil_heavy': 'Heavy shot. Broad two-panel pulse that fades down the back.',
+    'recoil_shotgun': 'Shotgun shot. Strongest two-panel pulse, spreading to the flank.',
 }
 for action, purpose in handed.items():
     for side in ('l','r'):

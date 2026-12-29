@@ -33,7 +33,7 @@ The pulse follows the requested strength and duration within a range of 14–75%
 
 ## What you’ll feel
 
-- Recoil travels from your chest to your shoulder blade on the firing side. Automatic fire gives short taps and shotguns kick hardest.
+- Recoil starts on your chest and back together on the firing side. Automatic fire gives short taps. Sniper rifles give a longer pulse and shotguns give the strongest kick.
 - Three distinct reload pulses as you remove the magazine, insert a new one and rack the weapon.
 - A growing rumble as you charge the Charge Rifle or Plasma Railgun.
 - Heavy Titan footsteps, shoulder rockets, shields and core abilities.
