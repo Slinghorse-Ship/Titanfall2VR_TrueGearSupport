@@ -91,6 +91,16 @@ class Pilot {
     line=false
     ledge=false
     strike=false
+    phase=false
+    execution=false
+    doubleJump=false
+    hanging=false
+    dodging=false
+    function IsDoubleJumping(){return doubleJump}
+    function IsWallHanging(){return hanging}
+    function IsPhaseShifted(){return phase}
+    function ContextAction_IsMeleeExecution(){return execution}
+    function IsDodging(){return dodging}
     hp=90
     shield=50
     cycle=0.0
@@ -105,7 +115,7 @@ class Pilot {
     function GetDodgePower(){return power}
     constructor() {
         p={doingQuickDeath=false}
-        soul={ready=false,expires=0,GetTitan=function(){return pilot},GetBossPlayer=function(){return pilot}}
+        soul={ready=false,expires=0,doomed=false,IsDoomed=function(){return this.doomed},GetShieldHealth=function(){return pilot.shield},GetTitan=function(){return pilot},GetBossPlayer=function(){return pilot}}
         core=Gun("core")
         gear=[]
         pos=Vec()
@@ -242,6 +252,6 @@ TG_Weapon(cache,pilot,rail,"r",0)
 assert(history.top()=="charge_railgun")
 rail.ammo--
 TG_Weapon(cache,pilot,rail,"r",1)
-assert(history.top()=="recoil_titan")
+assert(history.top()=="titan_rail_shot")
 foreach (event in history) print(event+"\n")
 print("verified\n")

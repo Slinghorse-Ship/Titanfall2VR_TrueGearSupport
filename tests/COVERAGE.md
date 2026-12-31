@@ -1,18 +1,38 @@
 # Vibration coverage
 
-Each row starts with an observed simulated action. The test sends its first sampled gain, direction and height through the native worker to a mock Player. **M** is a fresh campaign map, **C** a checkpoint without the server callback and **P** multiplayer. A dash means that the fixture has no such trigger. The measured totals are 62, 61 and 57. Campaign fixtures include a time map.
+Each row starts with an observed simulated action. The test sends its first sampled gain, direction and height through the native worker to a mock Player. **M** is a fresh campaign map, **C** a checkpoint without the server callback and **P** multiplayer. A dash means that the fixture has no such trigger. The measured totals are 92, 91 and 88. Campaign fixtures include a time map.
 
 **F/B** counts distinct front and back motors. Each phase shows milliseconds and Player strength. The fixtures sample half charge, a source ahead and nearby NPCs at 100 game units. See [all motor indices at nominal gain](../PATTERNS.md). Left and right refer to the wearer. The last column gives the intended sensation.
 
 | Event | M C P | F/B | ms @ strength | Trigger and intended feel |
 | --- | --- | --- | --- | --- |
+| `player_double_jump` | M C P | 0/8 | 0–49 @ 66 → 49–99 @ 50 → 99–145 @ 33 | Double jump. Two jets climb up either side of the back. |
+| `player_phase_in` | M C P | 4/6 | 0–47 @ 39 → 47–103 @ 52 → 103–158 @ 26 | Phase shift starts. Front ribs close towards the spine. |
+| `player_phase_out` | M C P | 4/6 | 0–58 @ 26 → 58–110 @ 39 → 110–160 @ 52 | Phase shift ends. Rebound from the back to the chest. |
+| `player_execution` | M C P | 6/4 | 0–50 @ 54 → 76–137 @ 72 → 142–180 @ 36 | Execution sequence starts. Brace the back and strike the chest. |
+| `player_melee` | M C P | 2/4 | 0–48 @ 41 → 48–108 @ 54 | Pilot melee. A short forward push from the shoulders. |
+| `player_wall_hang` | M C P | 4/4 | 0–52 @ 39 → 55–130 @ 29 | Wall hang starts. A shoulder catch followed by a pull on both flanks. |
+| `shield_broken` | M C P | 8/4 | 0–53 @ 76 → 53–106 @ 57 → 120–170 @ 38 | Shield reaches zero. The front splits towards both sides. |
+| `shield_restored` | M C P | 6/2 | 0–63 @ 21 → 63–119 @ 32 → 119–180 @ 42 | First shield points return. Side panels close over the chest. |
+| `titan_core_end` | M C P | 0/10 | 0–63 @ 50 → 63–117 @ 38 → 117–190 @ 25 | Core expires. Residual vibration sinks down the spine. |
+| `titan_doomed` | M C P | 4/8 | 0–65 @ 82 → 115–196 @ 82 | Titan enters doomed state. Two separated hull knocks. |
+| `shield_vortex` | M C P | 8/0 | 0–55 @ 45 → 55–105 @ 60 → 105–160 @ 45 | Vortex Shield deploys. A short curl round the chest. |
+| `shield_heat` | M C P | 10/0 | 0–55 @ 31 → 55–110 @ 47 → 110–180 @ 62 | Heat Shield deploys. Rising heat along the front. |
+| `shield_wall` | M C P | 10/0 | 0–55 @ 44 → 55–117 @ 59 → 117–164 @ 29 | Particle Wall deploys. A broad panel opens horizontally. |
+| `shield_sword` | M C P | 6/1 | 0–46 @ 43 → 46–102 @ 57 → 102–148 @ 43 | Sword block starts. Diagonal brace across the pilot. |
+| `shield_gun` | M C P | 8/2 | 0–60 @ 45 → 67–135 @ 60 | Gun Shield deploys. Upper front plate locks into place. |
+| `titan_rail_shot` | M C P | 2/10 | 0–66 @ 87 → 66–119 @ 65 → 119–182 @ 43 | Plasma Railgun discharge. Hard bilateral kick down the back. |
+| `titan_predator` | M C P | 2/4 | 0–38 @ 64 → 38–58 @ 32 | Predator Cannon. Short paired rear pulses for sustained fire. |
+| `titan_thermite` | M C P | 6/8 | 0–65 @ 86 → 65–135 @ 65 → 135–198 @ 43 | Thermite Launcher. A deep kick at the base of the cockpit. |
+| `titan_leadwall` | M C P | 10/6 | 0–64 @ 84 → 64–129 @ 63 → 129–175 @ 42 | Leadwall. A wide blast across both shoulders and ribs. |
+| `titan_splitter` | M C P | 4/4 | 0–40 @ 63 → 40–76 @ 47 | Splitter Rifle. A central tap splits to the shoulders. |
 | `begin_wallrun` | M C P | 6/6 | 0–50 @ 32 → 50–100 @ 42 → 100–150 @ 32 | Wallrun starts. Lift both flanks from waist to ribs. |
 | `end_wallrun` | M C P | 4/6 | 0–60 @ 42 → 60–130 @ 32 | Wallrun ends. Release the shoulders toward the belt. |
 | `player_jump` | M C P | 6/8 | 0–85 @ 70 → 85–135 @ 53 | Upward impulse or jump callback. Lift from the back into the chest. |
 | `player_land` | M C P | 6/6 | 0–55 @ 75 → 55–110 @ 56 | Touchdown after descent. Hit the hip corners and settle at the waist. |
 | `player_slide` | M C P | 6/8 | 0–60 @ 53 → 60–120 @ 70 → 120–200 @ 53 | First grounded slide frame. Wrap around the hips once, with a 200 ms guard. |
 | `player_mantle` | M C P | 6/6 | 0–50 @ 45 → 50–105 @ 45 → 105–165 @ 34 | Traversal starts. Pull from the shoulders into the abdomen. |
-| `player_dodge` | M C – | 4/4 | 0–55 @ 55 → 55–110 @ 41 | Dash callback or Titan power drop. Squeeze inward from both sides. |
+| `player_dodge` | M C P | 4/4 | 0–55 @ 55 → 55–110 @ 41 | Dash callback or Titan power drop. Squeeze inward from both sides. |
 | `zipline` | M C P | 10/12 | 0–55 @ 42 → 70–135 @ 42 → 140–195 @ 32 | Latch on. Raise two full bands into a shoulder tug. |
 | `player_spawned` | M C P | 4/0 | 0–120 @ 32 | New live view. Mark readiness with one soft chest pulse. |
 | `player_enter_titan` | M C P | 8/4 | 0–55 @ 35 → 55–115 @ 53 → 120–190 @ 70 | Pilot to Titan. Close the outer frame toward the chest. |
@@ -46,6 +66,16 @@ Each row starts with an observed simulated action. The test sends its first samp
 | `charge_railgun` | M C P | 2/2 | 0–40 @ 35 → 40–80 @ 47 | Scoped railgun charge. Draw across both shoulders every 100 ms. |
 | `recoil_titan` | M C P | 4/4 | 0–45 @ 65 → 45–100 @ 49 | Titan shot. Broad front pulse rolls onto both shoulder blades. |
 | `recoil_titan_rockets` | M C P | 2/8 | 0–50 @ 80 → 70–110 @ 60 → 110–140 @ 40 | Rocket offhand. Shoulder burst, pause, descending rear tail. |
+| `recoil_smg_l` | M C P | 2/1 | 0–43 @ 58 | SMG. A tight, short tap at the shoulder for high cyclic rates. |
+| `recoil_smg_r` | M C P | 2/1 | 0–43 @ 58 | SMG. A tight, short tap at the shoulder for high cyclic rates. |
+| `recoil_lmg_l` | M C P | 2/4 | 0–47 @ 77 → 47–73 @ 58 | LMG. Brace the shoulder blade, then transfer weight to the back. |
+| `recoil_lmg_r` | M C P | 2/4 | 0–47 @ 77 → 47–73 @ 58 | LMG. Brace the shoulder blade, then transfer weight to the back. |
+| `recoil_sniper_l` | M C P | 2/6 | 0–61 @ 89 → 61–125 @ 67 → 128–178 @ 44 | Sniper. A focused shoulder kick rolls down one side of the back. |
+| `recoil_sniper_r` | M C P | 2/6 | 0–61 @ 89 → 61–125 @ 67 → 128–178 @ 44 | Sniper. A focused shoulder kick rolls down one side of the back. |
+| `recoil_antititan_l` | M C P | 5/5 | 0–70 @ 88 → 71–133 @ 66 → 146–193 @ 44 | Anti-Titan weapon. Rear blast and a delayed side echo. |
+| `recoil_antititan_r` | M C P | 5/5 | 0–70 @ 88 → 71–133 @ 66 → 146–193 @ 44 | Anti-Titan weapon. Rear blast and a delayed side echo. |
+| `recoil_special_l` | M C P | 4/3 | 0–45 @ 74 → 66–133 @ 56 | Grenadier. A compact muzzle pulse followed by a low thud. |
+| `recoil_special_r` | M C P | 4/3 | 0–45 @ 74 → 66–133 @ 56 | Grenadier. A compact muzzle pulse followed by a low thud. |
 | `draw_primary_l` | M C P | 2/2 | 0–50 @ 21 → 55–115 @ 28 | Primary draw. Pull from rear flank to shoulder. |
 | `draw_primary_r` | M C P | 2/2 | 0–50 @ 21 → 55–115 @ 28 | Primary draw. Pull from rear flank to shoulder. |
 | `draw_secondary_l` | M C P | 3/0 | 0–45 @ 21 → 50–105 @ 28 | Secondary draw. Lift from hip to ribs. |
@@ -71,7 +101,7 @@ Each row starts with an observed simulated action. The test sends its first samp
 
 ## Limits and evidence
 
-- The simulator observes 62 distinct ordered motor paths in these examples even when intensity, timing, motor order within a stage and message IDs are ignored. This cannot predict how similar two effects will feel.
+- The simulator observes 92 distinct ordered motor paths with controller forwarding disabled in these examples even when intensity, timing, motor order within a stage and message IDs are ignored. This cannot predict how similar two effects will feel.
 - A previous build received user confirmation of a working jump and correct left/right placement. The revised patterns, live multiplayer, the game-specific script compiler and physical playback remain unverified. A successful socket send only establishes transmission.
 - Pilot walking has no dedicated step cue. Titan strides use animation, speed and ground contact. Blast proximity, reload detection and time shifts are estimates. Controller rumble is a separate fallback.
 - A checkpoint lacks the grenade storage callback. Multiplayer uses ordinary pilot death for falls and has no campaign time device, dash callback or storage callback. A confirmed piloted Titan loss has a separate pattern.

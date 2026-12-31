@@ -8,7 +8,7 @@ for key in events:
     literal = key[:-1] if key.endswith(('_l','_r')) else key
     assert '"'+literal+'"' in source, key
 assert 'BH_' not in source and 'PT_' not in source
-assert len(events)==62, events
+assert len(events)==92, events
 
 
 def decode(raw):
@@ -67,7 +67,7 @@ for raw,key in zip(lines[-4:],('player_killed','falling_die','zipline','reload_m
     assert uid.startswith('TF2VR_'+key+'_') and tracks==by_event[key], key
 # Every pair of server/client submissions must yield a single decoded message.
 paired = ['player_killed','falling_die','titan_destroyed','player_dodge',
-          'timeshift_charge','grenade_store','player_jump','player_land']
+          'timeshift_charge','grenade_store','player_jump','player_double_jump','player_land']
 expected = paired*2 + ['explosion','player_killed']
 delivered = subprocess.check_output([str(pathlib.Path('build')/'test'),'--campaign']).splitlines()
 assert len(delivered)==len(expected)
@@ -206,6 +206,7 @@ levels = {
     100: {'body_hit','player_killed','falling_die'}
 }
 expected_level = {key:v for v,group in levels.items() for key in group}
+expected_level.update({"recoil_smg":58,"recoil_lmg":77,"recoil_sniper":89,"recoil_antititan":88,"recoil_special":74,"player_double_jump":66,"player_phase_in":52,"player_phase_out":52,"player_execution":72,"player_melee":54,"player_wall_hang":39,"shield_broken":76,"shield_restored":42,"titan_core_end":50,"titan_doomed":82,"shield_vortex":60,"shield_heat":62,"shield_wall":59,"shield_sword":57,"shield_gun":60,"titan_rail_shot":87,"titan_predator":64,"titan_thermite":86,"titan_leadwall":84,"titan_splitter":63})
 for key,tracks in by_event.items():
     event = key[:-2] if key.endswith(('_l','_r')) else key
     assert max(t['start_intensity'] for t in tracks)==expected_level.get(event,70), key
@@ -272,4 +273,4 @@ if '--isolated' in sys.argv:
         for names in collisions(sample,False):
             errors.append((case//8, case%8, names))
     assert not errors, f'Collisions by row and sector: {errors}'
-    print('Isolated Player core: all 62 x 5 rows x 8 sectors OK with fake WinHTTP')
+    print('Isolated Player core: all 92 x 5 rows x 8 sectors OK with fake WinHTTP')

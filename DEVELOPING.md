@@ -73,3 +73,7 @@ Northstar calls the server initializer on a [fresh map spawn](https://github.com
 The worker merges matching reports from the two VMs. The first report wins, including a shared 650 ms window for death and fatal falls. VM teardown clears all windows. Both modes reject stale death frames and check a piloted Titan loss before classifying pilot death. Only campaign mode can identify fatal falls. The addon sends no commands to the game.
 
 Enemy footsteps use NPC stride estimates. Titan landings require ground contact after a rapid descent in a continuous local view. Nearby explosions and timeline changes are estimates. Multiple shots in one frame may register as one.
+
+## Additional Windows checks
+
+Link the mock worker in `verify.sh` with `-lwinmm` on Windows for millisecond timer resolution during the tests. For an optional registration check, compile `tests/registration.cpp` with C++17, `-Isrc -lwinhttp` and run it with TrueGear Player open. It connects twice on localhost, checks both registration replies and sends no effects.

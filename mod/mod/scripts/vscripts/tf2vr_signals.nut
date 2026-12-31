@@ -144,15 +144,23 @@ string function TG_Kick( string id )
 {
     if ( id.find( "shotgun" ) != null || id == "mp_weapon_mastiff" )
         return "recoil_shotgun_"
-    if ( id == "mp_weapon_autopistol" || id.find( "smg" ) != null || id.find( "rspn101" ) != null
-         || id == "mp_weapon_car" || id == "mp_weapon_r97" || id == "mp_weapon_vinson"
-         || id == "mp_weapon_hemlok" || id == "mp_weapon_lmg" || id == "mp_weapon_lstar" || id == "mp_weapon_esaw" )
+    if ( id == "mp_weapon_dmr" || id == "mp_weapon_doubletake" || id.find( "sniper" ) != null )
+        return "recoil_sniper_"
+    if ( id == "mp_weapon_car" || id == "mp_weapon_r97" || id.find( "smg" ) != null )
+        return "recoil_smg_"
+    if ( id == "mp_weapon_lmg" || id == "mp_weapon_esaw" || id == "mp_weapon_lstar" )
+        return "recoil_lmg_"
+    if ( id == "mp_weapon_defender" || id == "mp_weapon_mgl" || id == "mp_weapon_pulse_lmg"
+         || id == "mp_weapon_rocket_launcher" )
+        return "recoil_antititan_"
+    if ( id == "mp_weapon_epg" || id == "mp_weapon_softball" )
+        return "recoil_special_"
+    if ( id == "mp_weapon_autopistol" || id.find( "rspn101" ) != null
+         || id == "mp_weapon_vinson" || id == "mp_weapon_hemlok" )
         return "recoil_automatic_"
     if ( id.find( "pistol" ) != null || id.find( "wingman" ) != null )
         return "recoil_pistol_"
-    if ( id.find( "launcher" ) != null || id.find( "sniper" ) != null || id == "mp_weapon_dmr"
-         || id == "mp_weapon_defender" || id == "mp_weapon_doubletake" || id == "mp_weapon_epg"
-         || id == "mp_weapon_smr" || id == "mp_weapon_softball" || id == "mp_weapon_mgl" || id == "mp_weapon_pulse_lmg" )
+    if ( id == "mp_weapon_smr" || id.find( "launcher" ) != null )
         return "recoil_heavy_"
     return "recoil_rifle_"
 }
@@ -212,15 +220,38 @@ void function TG_Weapon( var s, entity p, entity weapon, string side, float now 
     if ( !shot || ("rackTime" in s && now - s.rackTime < 0.12) )
         return
     if ( titan )
-        TG_Cue( "recoil_titan" )
+    {
+        if ( rail )
+            TG_Cue( "titan_rail_shot" )
+        else if ( id.find( "mp_titanweapon_predator_cannon" ) == 0 )
+            TG_Cue( "titan_predator" )
+        else if ( id.find( "mp_titanweapon_meteor" ) == 0 )
+            TG_Cue( "titan_thermite" )
+        else if ( id == "mp_titanweapon_leadwall" )
+            TG_Cue( "titan_leadwall" )
+        else if ( id == "mp_titanweapon_particle_accelerator" )
+            TG_Cue( "titan_splitter" )
+        else
+            TG_Cue( "recoil_titan" )
+    }
     else
         TG_Cue( TG_Kick( id ) + side )
 }
 
 string function TG_Ability( string id, bool center )
 {
-    if ( id.find( "vortex_shield" ) != null || id == "mp_titanability_particle_wall"
-         || id == "mp_titanability_gun_shield" || id == "mp_titanweapon_heat_shield" )
+    // These are activations, not inferred impacts or blocks.
+    if ( id.find( "vortex_shield" ) != null )
+        return "shield_vortex"
+    if ( id == "mp_titanability_particle_wall" )
+        return "shield_wall"
+    if ( id == "mp_titanability_gun_shield" )
+        return "shield_gun"
+    if ( id == "mp_titanweapon_heat_shield" )
+        return "shield_heat"
+    if ( id == "mp_titanability_basic_block" )
+        return "shield_sword"
+    if ( id.find( "mp_titanability_" ) == 0 && id.find( "_shield" ) != null )
         return "titan_shield_start"
     if ( id == "mp_titanweapon_shoulder_rockets" || id == "mp_titanweapon_homing_rockets"
          || id == "mp_titanweapon_salvo_rockets" || id == "mp_titanweapon_dumbfire_rockets" )
@@ -237,8 +268,11 @@ void function TG_Titan( var s, entity p, entity active, float now )
         if ( TG_Changed( s, "ready", ready ) && ready )
             TG_Cue( "titan_core_ready" )
         local firing = SoulTitanCore_GetExpireTime( soul ) > now
-        if ( TG_Changed( s, "core", firing ) && firing )
-            TG_Cue( "titan_core_active" )
+        if ( TG_Changed( s, "core", firing ) )
+            TG_Cue( firing ? "titan_core_active" : "titan_core_end" )
+        local doomed = soul.IsDoomed()
+        if ( TG_Changed( s, "doomed", doomed ) && doomed )
+            TG_Cue( "titan_doomed" )
     }
     entity core = p.GetOffhandWeapon( OFFHAND_EQUIPMENT )
     if ( IsValid( core ) )
@@ -306,6 +340,24 @@ function TG_Motion( s, p, now )
     local wall = p.IsWallRunning()
     local rope = p.IsZiplining()
     local ledge = p.IsTraversing()
+    local airborneJump = !p.IsTitan() && p.IsDoubleJumping()
+    if ( TG_Changed( s, "doubleJumping", airborneJump ) && airborneJump )
+        TG_Cue( "player_double_jump" )
+    local hanging = !p.IsTitan() && p.IsWallHanging()
+    if ( TG_Changed( s, "hanging", hanging ) && hanging )
+        TG_Cue( "player_wall_hang" )
+    local phased = p.IsPhaseShifted()
+    if ( TG_Changed( s, "phased", phased ) )
+        TG_Cue( phased ? "player_phase_in" : "player_phase_out" )
+    local executing = p.ContextAction_IsMeleeExecution()
+    if ( TG_Changed( s, "executing", executing ) && executing )
+        TG_Cue( "player_execution" )
+    local striking = !p.IsTitan() && p.PlayerMelee_IsAttackActive()
+    if ( TG_Changed( s, "pilotStrike", striking ) && striking && !executing )
+        TG_Cue( "player_melee" )
+    local dodging = p.IsDodging()
+    if ( TG_Changed( s, "dodging", dodging ) && dodging )
+        TG_Cue( "player_dodge" )
     // A slide can start on the landing frame. Arm only on a fresh transition
     // and consume it once, even if ground contact flickers on a slope.
     local pilotSliding = !p.IsTitan() && p.IsSliding()
@@ -337,7 +389,7 @@ function TG_Motion( s, p, now )
         }
         else if ( !p.IsTitan() && !ledge && !rope && !wall )
         {
-            if ( !ground && v.z > 130.0 && v.z - s.vz > 110.0 && TG_Due( s, "jumpAt", now, 0.14 ) )
+            if ( !ground && s.ground && !airborneJump && !hanging && v.z > 130.0 && v.z - s.vz > 110.0 && TG_Due( s, "jumpAt", now, 0.14 ) )
                 TG_Cue( "player_jump" )
             if ( ground && !s.ground && s.vz < -90.0 )
                 TG_Cue( "player_land" )
@@ -354,6 +406,14 @@ function TG_Vitals( s, p, now )
 {
     local hp = p.GetHealth()
     local shield = p.GetShieldHealth()
+    if ( p.IsTitan() )
+    {
+        local soul = p.GetTitanSoul()
+        if ( IsValid( soul ) )
+            shield = soul.GetShieldHealth()
+        if ( TG_Changed( s, "shieldSource", soul ) )
+            s.shield <- shield
+    }
     if ( "hp" in s && hp != s.hp )
     {
         TG_Log( "health from=" + s.hp + " to=" + hp )
@@ -363,8 +423,10 @@ function TG_Vitals( s, p, now )
     if ( "shield" in s && shield < s.shield )
     {
         TG_Log( "shield from=" + s.shield + " to=" + shield )
-        TG_Cue( "shield_damage" )
+        TG_Cue( shield <= 0 ? "shield_broken" : "shield_damage" )
     }
+    else if ( "shield" in s && s.shield <= 0 && shield > 0 )
+        TG_Cue( "shield_restored" )
     if ( hp > 0 && hp * 3 <= p.GetMaxHealth() && TG_Due( s, "beatAt", now, 0.82 ) )
         TG_Cue( "heartbeat" )
     s.hp <- hp

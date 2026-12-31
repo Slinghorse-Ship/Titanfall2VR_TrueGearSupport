@@ -163,8 +163,8 @@ foreach (weaponHand in [0,1]) {
     steps.append(blank)
     TG_Monitor()
     assert(countCue("player_slide")==1)
-    assert(countCue("recoil_automatic_l")== (hand==0?18:0))
-    assert(countCue("recoil_automatic_r")== (hand==1?18:0))
+    assert(countCue("recoil_smg_l")== (hand==0?18:0))
+    assert(countCue("recoil_smg_r")== (hand==1?18:0))
 }
 if (multi) {
     assert(killBindings==0)
@@ -173,10 +173,10 @@ if (multi) {
            function(){viewTarget=null},blank,function(){replay=true},endSlide,fireRound,
            function(){replay=false},blank]
     TG_Monitor()
-    assert(countCue("player_slide")==0 && countCue("recoil_automatic_r")==0)
+    assert(countCue("player_slide")==0 && countCue("recoil_smg_r")==0)
     steps=[startBurst,die,blank,respawn,fireRound,blank]
     TG_Monitor()
     assert(countCue("player_killed")==1 && countCue("player_slide")==1)
-    assert(countCue("recoil_automatic_r")==1)
+    assert(countCue("recoil_smg_r")==1)
 }
 print("verified "+scenario+"\n")

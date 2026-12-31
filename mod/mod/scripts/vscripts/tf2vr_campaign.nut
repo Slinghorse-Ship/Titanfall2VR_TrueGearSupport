@@ -63,6 +63,7 @@ function TG_Windup( player )
 }
 
 void function TG_Jump( entity player ) { TG_Play( "player_jump", 1.0, 0.0, 0.0 ) }
+void function TG_DoubleJump( entity player ) { TG_Play( "player_double_jump", 1.0, 0.0, 0.0 ) }
 void function TG_Land( entity player ) { TG_Play( "player_land", 1.0, 0.0, 0.0 ) }
 void function TG_Dash( entity player ) { TG_Play( "player_dodge", 1.0, 0.0, 0.0 ) }
 
@@ -82,7 +83,7 @@ void function TG_CheckpointLoop()
             attached = p
             resetting = false
             AddPlayerMovementEventCallback( p, ePlayerMovementEvents.JUMP, TG_Jump )
-            AddPlayerMovementEventCallback( p, ePlayerMovementEvents.DOUBLE_JUMP, TG_Jump )
+            AddPlayerMovementEventCallback( p, ePlayerMovementEvents.DOUBLE_JUMP, TG_DoubleJump )
             AddPlayerMovementEventCallback( p, ePlayerMovementEvents.TOUCH_GROUND, TG_Land )
             AddPlayerMovementEventCallback( p, ePlayerMovementEvents.DODGE, TG_Dash )
             TG_Log( "movement_bound" )

@@ -56,6 +56,31 @@ inline int peak(const Pattern& pattern) {
 
 // Nominal strengths for effects that scale with gain.
 inline int nominal(const std::string& key) {
+    if (key.rfind("recoil_smg_",0)==0) return 58;
+    if (key.rfind("recoil_lmg_",0)==0) return 77;
+    if (key.rfind("recoil_sniper_",0)==0) return 89;
+    if (key.rfind("recoil_antititan_",0)==0) return 88;
+    if (key.rfind("recoil_special_",0)==0) return 74;
+    if (key=="player_double_jump") return 66;
+    if (key=="player_phase_in") return 52;
+    if (key=="player_phase_out") return 52;
+    if (key=="player_execution") return 72;
+    if (key=="player_melee") return 54;
+    if (key=="player_wall_hang") return 39;
+    if (key=="shield_broken") return 76;
+    if (key=="shield_restored") return 42;
+    if (key=="titan_core_end") return 50;
+    if (key=="titan_doomed") return 82;
+    if (key=="shield_vortex") return 60;
+    if (key=="shield_heat") return 62;
+    if (key=="shield_wall") return 59;
+    if (key=="shield_sword") return 57;
+    if (key=="shield_gun") return 60;
+    if (key=="titan_rail_shot") return 87;
+    if (key=="titan_predator") return 64;
+    if (key=="titan_thermite") return 86;
+    if (key=="titan_leadwall") return 84;
+    if (key=="titan_splitter") return 63;
     if (key.rfind("draw_",0)==0 || key=="grenade_take" || key=="grenade_store") return 28;
     if (key=="heartbeat" || key=="healing" || key=="player_spawned") return 32;
     if (key.rfind("reload_",0)==0 || key=="timeshift_charge") return 38;
@@ -77,6 +102,11 @@ inline int nominal(const std::string& key) {
 // Draw each hand pattern on the wearer's left, then mirror each 4-wide
 // row independently on both faces. Keep the order of the phases.
 inline Pattern handPattern(const std::string& action, int hi, int mid, int lo) {
+    if (action=="recoil_smg") return {{0,43,hi,{0,4,100}}};
+    if (action=="recoil_lmg") return {{0,47,hi,{0,1,100,104,105}}, {47,73,mid,{104,108}}};
+    if (action=="recoil_sniper") return {{0,61,hi,{0,4,100,104}}, {61,125,mid,{104,105,108}}, {128,178,lo,{109,112}}};
+    if (action=="recoil_antititan") return {{0,70,hi,{0,1,4,100,101,104}}, {71,133,mid,{100,104,108,112}}, {146,193,lo,{8,12}}};
+    if (action=="recoil_special") return {{0,45,hi,{1,5,100,105}}, {66,133,mid,{8,9,108}}};
     if (action=="draw_primary") return {{0,50,mid,{108,112}}, {55,115,hi,{0,4}}};
     if (action=="draw_secondary") return {{0,45,mid,{16}}, {50,105,hi,{8,12}}};
     // Follow the weapon-side flank down to the belt. Insertion travels back
@@ -132,6 +162,26 @@ inline Pattern timeline(const std::string& key, float gain, float yaw, float hei
     }
 
     // Pilot and movement. Keep the six back motors at takeoff, then lift toward the shoulders.
+    if (key=="player_double_jump") return {{0,49,hi,{112,115,116,119}}, {49,99,mid,{108,111}}, {99,145,lo,{100,103}}};
+    if (key=="player_phase_in") return {{0,47,mid,{4,7,12,15}}, {47,103,hi,{104,107,112,115}}, {103,158,lo,{109,110}}};
+    if (key=="player_phase_out") return {{0,58,lo,{109,110}}, {58,110,mid,{104,107,112,115}}, {110,160,hi,{4,7,12,15}}};
+    if (key=="player_execution") return {{0,50,mid,{104,107,108,111}}, {76,137,hi,{4,5,6,7}}, {142,180,lo,{9,10}}};
+    if (key=="player_melee") return {{0,48,mid,{101,102,105,106}}, {48,108,hi,{4,7}}};
+    if (key=="player_wall_hang") return {{0,52,hi,{0,3,104,107}}, {55,130,mid,{8,11,112,115}}};
+    if (key=="shield_broken") return {{0,53,hi,{5,6,9,10}}, {53,106,mid,{4,7,8,11}}, {120,170,lo,{108,111,112,115}}};
+    if (key=="shield_restored") return {{0,63,lo,{12,15,108,111}}, {63,119,mid,{8,11}}, {119,180,hi,{5,6}}};
+    if (key=="titan_core_end") return {{0,63,hi,{101,102,105,106}}, {63,117,mid,{109,110}}, {117,190,lo,{113,114,117,118}}};
+    if (key=="titan_doomed") return {{0,65,hi,{8,11,108,111,113,114}}, {115,196,hi,{4,7,104,107,109,110}}};
+    if (key=="shield_vortex") return {{0,55,mid,{4,5,9}}, {55,105,hi,{6,7,10}}, {105,160,mid,{9,10,13,14}}};
+    if (key=="shield_heat") return {{0,55,lo,{12,13,14,15}}, {55,110,mid,{9,10}}, {110,180,hi,{1,2,5,6}}};
+    if (key=="shield_wall") return {{0,55,mid,{1,2,5,6}}, {55,117,hi,{0,3,4,7}}, {117,164,lo,{8,11}}};
+    if (key=="shield_sword") return {{0,46,mid,{12,13}}, {46,102,hi,{9,6}}, {102,148,mid,{2,3,103}}};
+    if (key=="shield_gun") return {{0,60,mid,{5,6,105,106}}, {67,135,hi,{0,1,2,3,4,7}}};
+    if (key=="titan_rail_shot") return {{0,66,hi,{0,3,100,103,104,107}}, {66,119,mid,{105,106,109,110}}, {119,182,lo,{112,115}}};
+    if (key=="titan_predator") return {{0,38,hi,{4,7,104,107}}, {38,58,lo,{105,106}}};
+    if (key=="titan_thermite") return {{0,65,hi,{8,9,10,11,108,111}}, {65,135,mid,{112,113,114,115}}, {135,198,lo,{16,19,116,119}}};
+    if (key=="titan_leadwall") return {{0,64,hi,{0,1,2,3,100,101,102,103}}, {64,129,mid,{4,7,8,11,104,107}}, {129,175,lo,{12,15}}};
+    if (key=="titan_splitter") return {{0,40,hi,{5,6,101,102}}, {40,76,mid,{0,3,104,107}}};
     if (key=="heartbeat") return {{0,55,hi,{5,9}}, {105,150,mid,{5}}};
     if (key=="healing") return {{0,55,lo,{13,14}}, {55,115,mid,{9,10}}, {115,180,hi,{5,6}}};
     if (key=="player_spawned") return {{0,120,hi,{5,6,9,10}}};

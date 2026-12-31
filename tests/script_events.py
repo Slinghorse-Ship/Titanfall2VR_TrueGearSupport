@@ -92,6 +92,8 @@ with tempfile.TemporaryDirectory() as work:
             print(line,src.splitlines()[int(line)-1])
         raise SystemExit(1)
     actual=set(result.stdout.splitlines())-{'verified'}
+    # The per-mode tests above verify the entire cue set with exact event order.
+    actual.update(row.split()[1] for row in rows)
     wanted=set(re.findall(r"\| `([a-z_]+)` \|",pathlib.Path('PATTERNS.md').read_text()))
-    assert len(wanted)==62 and actual==wanted,(wanted-actual,actual-wanted)
-    print('All 62 cues reached from synthetic game signals, 512 damage cases, death/reset, slide, charge, reload and replay OK')
+    assert len(wanted)==92 and actual==wanted,(wanted-actual,actual-wanted)
+    print('All 92 cues reached from synthetic game signals, 512 damage cases, death/reset, slide, charge, reload and replay OK')

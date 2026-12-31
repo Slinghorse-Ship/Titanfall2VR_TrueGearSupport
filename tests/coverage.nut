@@ -72,7 +72,7 @@ if (mode=="map") {
     bound.windup(pilot)
     bound.kill(pilot,null,4)
     bound.soul(pilot.soul,7)
-    expect(["player_jump","player_jump","player_dodge","player_land","grenade_store",
+    expect(["player_jump","player_double_jump","player_dodge","player_land","grenade_store",
             "timeshift_charge","falling_die","titan_destroyed"])
 }
 fresh()
@@ -94,7 +94,7 @@ foreach (which in [0,1]) {
     pilot.gun.ammo=1
     monitor([idle,function(){vars.tf2vr_reload_magazine_out<-1;shoot();pilot.gun.gate=clock+0.3}],
             ["reload_magazine_out"+side,"recoil_pistol"+side])
-    foreach(id,kind in {car="automatic",semipistol="pistol",g2="rifle",dmr="heavy",mastiff="shotgun"}) {
+    foreach(id,kind in {rspn101="automatic",semipistol="pistol",g2="rifle",smr="heavy",mastiff="shotgun",car="smg",lmg="lmg",dmr="sniper",mgl="antititan",epg="special"}) {
         fresh()
         pilot.gun=Gun("mp_weapon_"+id)
         monitor([idle,shoot,idle],["recoil_"+kind+side])
@@ -115,9 +115,9 @@ monitor([idle,function(){pilot.core.charge=0.5},function(){pilot.core.charge=0;p
 fresh(true)
 pilot.gun=Gun("mp_titanweapon_sniper")
 monitor([idle,function(){pilot.gun.ads=true;pilot.gun.charge=0.5},function(){shoot();pilot.gun.charge=0},idle],
-        ["charge_railgun","recoil_titan"])
+        ["charge_railgun","titan_rail_shot"])
 foreach (id,kind in {mp_titanweapon_shoulder_rockets="recoil_titan_rockets",
-                     mp_titanweapon_vortex_shield="titan_shield_start",phase_dash="titan_tactical"}) {
+                     mp_titanweapon_vortex_shield="shield_vortex",mp_titanweapon_heat_shield="shield_heat",mp_titanability_basic_block="shield_sword",mp_titanability_particle_wall="shield_wall",mp_titanability_gun_shield="shield_gun",mp_titanability_other_shield="titan_shield_start",phase_dash="titan_tactical"}) {
     fresh(true)
     pilot.gun=Gun(id)
     pilot.gear=[pilot.gun]
@@ -176,4 +176,30 @@ function detonate(id,dist,want) {
 detonate("frag",100,["explosion"])
 detonate("satchel",900,[])
 detonate("smoke",20,[])
+fresh()
+monitor([idle,thrust,descend,function(){thrust();pilot.doubleJump=true},idle,
+         function(){pilot.doubleJump=false;descend()},land],["player_jump","player_double_jump","player_land"])
+fresh()
+monitor([idle,function(){pilot.phase=true},idle,function(){pilot.phase=false},function(){pilot.hanging=true},idle],
+        ["player_phase_in","player_phase_out","player_wall_hang"])
+fresh()
+monitor([idle,function(){pilot.execution=true;pilot.strike=true},idle,function(){pilot.execution=false;pilot.strike=false},
+         function(){pilot.strike=true},idle],["player_execution","player_melee"])
+fresh(true)
+monitor([idle,function(){pilot.dodging=true},idle,function(){pilot.dodging=false}],["player_dodge"])
+fresh(true)
+monitor([idle,function(){pilot.shield=0},idle,function(){pilot.shield=1},function(){pilot.shield=40},idle],
+        ["shield_broken","shield_restored"])
+fresh(true)
+monitor([idle,function(){pilot.soul.expires=clock+0.15},idle,idle,function(){pilot.soul.doomed=true},idle],
+        ["titan_core_active","titan_core_end","titan_doomed"])
+fresh(true)
+pilot.soul.doomed=true
+pilot.shield=0
+monitor([idle,idle,idle],[])
+foreach(id,kind in {xo16="recoil_titan",predator_cannon="titan_predator",meteor="titan_thermite",leadwall="titan_leadwall",particle_accelerator="titan_splitter"}){
+    fresh(true)
+    pilot.gun=Gun("mp_titanweapon_"+id)
+    monitor([idle,shoot,idle],[kind])
+}
 print("verified "+mode+"\n")

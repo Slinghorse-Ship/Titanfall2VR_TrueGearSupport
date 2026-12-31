@@ -35,7 +35,7 @@ struct Movement {
     Clock::time_point at{};
     bool fromServer = false;
 };
-Movement jump, land;
+Movement jump, doubleJump, land;
 Clock::time_point death{}, shield{}, blast{}, stomp{};
 Clock::time_point titanLoss{}, dodge{}, windup{}, storeGrenade{};
 
@@ -47,7 +47,7 @@ unsigned controllerEpoch = 0;
 void clearEvents() {
     queue.clear();
     pending = {};
-    jump = land = {};
+    jump = doubleJump = land = {};
     death = shield = blast = stomp = {};
     titanLoss = dodge = windup = storeGrenade = {};
 }
@@ -79,12 +79,25 @@ void run() {
                 tg::Player player;
                 if (player.connect()) {
                     logging::Info("TrueGear Player connected");
+                    logging::Info("register_app sent appid=1237970 game=Titanfall2");
+                    const auto registerDeadline=Clock::now()+3500ms;
+                    bool acknowledged=false, timedOut=false;
                     warned = false;
                     std::unique_lock lock(guard);
                     online = true;
                     bool sawController = false;
                     controllerCount = 0;
                     while (!stopping && player.connected()) {
+                        if (!acknowledged) {
+                            int status=player.status();
+                            if (status!=0) {
+                                acknowledged=true;
+                                logging::Info("register_app appid=1237970 result=%s",status==1?"ok":"unconfirmed");
+                            } else if (!timedOut && Clock::now()>=registerDeadline) {
+                                timedOut=true;
+                                logging::Warn("register_app appid=1237970 timeout; direct Shake remains enabled");
+                            }
+                        }
                         auto deadline = Clock::now() + 25ms;
                         if (pending.hands) deadline = std::min(deadline, pending.ready);
                         if (queue.empty()) wake.wait_until(lock, deadline);
@@ -185,8 +198,8 @@ bool Submit(const char* name, float gain, float angle, float height, bool server
     logging::Info("event %s source=%s gain=%.3f angle=%.1f height=%.2f", key.c_str(),server?"campaign":"client",gain,angle,height);
     if (!online || stopping) { logging::Info("drop %s offline",key.c_str()); return false; }
     const auto now = Clock::now();
-    if (key == "player_jump" || key == "player_land") {
-        auto& move = key == "player_jump" ? jump : land;
+    if (key == "player_jump" || key == "player_double_jump" || key == "player_land") {
+        auto& move = key == "player_jump" ? jump : key == "player_double_jump" ? doubleJump : land;
         // Preserve distinct local jumps (including double jump). Reject a
         // second server notification for the same frame, in either order.
         if (move.at != Clock::time_point{} &&

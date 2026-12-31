@@ -10,7 +10,8 @@ using WINHTTP_WEB_SOCKET_BUFFER_TYPE = int;
 enum {WINHTTP_ACCESS_TYPE_NO_PROXY, WINHTTP_OPTION_REDIRECT_POLICY_NEVER,
     WINHTTP_OPTION_REDIRECT_POLICY, WINHTTP_OPTION_UPGRADE_TO_WEB_SOCKET,
     WINHTTP_OPTION_WEB_SOCKET_CLOSE_TIMEOUT, WINHTTP_WEB_SOCKET_CLOSE_BUFFER_TYPE,
-    WINHTTP_WEB_SOCKET_UTF8_MESSAGE_BUFFER_TYPE};
+    WINHTTP_WEB_SOCKET_UTF8_MESSAGE_BUFFER_TYPE, WINHTTP_WEB_SOCKET_UTF8_FRAGMENT_BUFFER_TYPE};
+inline std::atomic<int> registrations{};
 inline std::atomic<bool> available{}, closed{}, blocked{}, fail{};
 inline std::atomic<int> sends{}, attempts{};
 inline void WinHttpCloseHandle(HINTERNET) {}
@@ -38,6 +39,10 @@ inline int WinHttpWebSocketReceive(...) {
 inline void WinHttpWebSocketClose(...) { closed=true; }
 inline int WinHttpWebSocketSend(HINTERNET,int type,char* data,DWORD len) {
     assert(type==WINHTTP_WEB_SOCKET_UTF8_MESSAGE_BUFFER_TYPE);
+    if (std::string(data,len)==R"({"Method":"register_app","Body":"MTIzNzk3MDtUaXRhbmZhbGwy","ReqId":"1"})") {
+        ++registrations;
+        return 0;
+    }
     ++sends;
     while (blocked) std::this_thread::sleep_for(std::chrono::milliseconds(1));
     if (fail) return 1;

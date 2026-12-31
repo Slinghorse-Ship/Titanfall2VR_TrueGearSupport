@@ -23,3 +23,7 @@ Thanks to the players who tested recoil, hand placement and jumps. Their feedbac
 Build and test tools include [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw), [GCC](https://gcc.gnu.org/), [Python](https://www.python.org/), [PowerShell](https://github.com/PowerShell/PowerShell) and [Squirrel](https://github.com/albertodemichelis/squirrel/tree/v3.2).
 
 This is an independent community project. The original addon revision linked above has no general license file. These credits do not grant rights to redistribute third-party code or assets.
+
+## Event comparison
+
+[vr-commiter/Titanfall2](https://github.com/vr-commiter/Titanfall2) served as a reference for the Player registration protocol and available movement and Titan events. The additional vibration patterns are original to this addon.

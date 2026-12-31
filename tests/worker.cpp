@@ -5,6 +5,14 @@
 #include <cstring>
 #include <atomic>
 using namespace std::chrono_literals;
+#ifdef _WIN32
+extern "C" __declspec(dllimport) unsigned __stdcall timeBeginPeriod(unsigned);
+extern "C" __declspec(dllimport) unsigned __stdcall timeEndPeriod(unsigned);
+struct FrameTimer {
+    FrameTimer() { timeBeginPeriod(1); }
+    ~FrameTimer() { timeEndPeriod(1); }
+};
+#endif
 namespace logging {
 void Warn(const char*,...) {}
 std::atomic<int> full{}, stale{};
@@ -18,6 +26,9 @@ template<class F> void until(F ready) {
     assert(ready());
 }
 int main(int argc, char** argv) {
+#ifdef _WIN32
+    FrameTimer timing;
+#endif
     using namespace feedback;
     if (argc==2 && std::string(argv[1])=="--short-xr") {
         available=true;
@@ -34,6 +45,7 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (argc==2 && std::string(argv[1])=="--observations") {
+        SetControllerEnabled(false);
         available=true;
         StartPlayer();
         until(Online);
@@ -88,7 +100,7 @@ int main(int argc, char** argv) {
         int count=0;
         for (bool serverFirst : {false,true}) {
             for (auto key : {"player_killed","falling_die","titan_destroyed","player_dodge",
-                            "timeshift_charge","grenade_store","player_jump","player_land"}) {
+                            "timeshift_charge","grenade_store","player_jump","player_double_jump","player_land"}) {
                 ClearPending();
                 assert(Submit(key,1,0,0,serverFirst));
                 assert(!Submit(key,1,0,0,!serverFirst));

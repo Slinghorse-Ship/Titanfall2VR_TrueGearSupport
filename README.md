@@ -1,6 +1,15 @@
-# TrueGear Support
+# TrueGear Support for Titanfall 2 VR · 0.2.9
 
-TrueGear vest support for [CircuitLord’s Titanfall 2 VR mod](https://github.com/CircuitLord/CircuitLordVRModInstaller) with 62 game effects and **OpenXR Vibrations**.
+TrueGear vest support for [CircuitLord’s Titanfall 2 VR mod](https://github.com/CircuitLord/CircuitLordVRModInstaller). All 92 game effects work independently of controller forwarding. **OpenXR Vibrations is optional**.
+
+## Changes in 0.2.9
+
+- Added 30 patterns, including separate recoil for five more pilot weapon groups on each side and five Titan weapons.
+- Added double jump, wall hang, phase entry and exit, melee, executions, five shield activations, shield break and recovery, the doomed state and core shutdown.
+- The addon registers Titanfall 2 with TrueGear Player on each connection. In-game events remain available with OpenXR forwarding turned off.
+- Shield activations indicate deployment. Individual reflected projectiles and hand-specific holster or pouch interactions have no dedicated event here.
+
+See the [simulation results](tests/COVERAGE.md) for mode-specific coverage. Check the version on the [releases page](https://github.com/Slinghorse-Ship/Titanfall2VR_TrueGearSupport/releases) or [build this revision](DEVELOPING.md).
 
 ## Requirements
 
@@ -11,7 +20,7 @@ Vibration only.
 
 ## Installation
 
-1. Download [TrueGear-Support.zip](https://github.com/Slinghorse-Ship/Titanfall2VR_TrueGearSupport/releases/download/v0.2.8/TrueGear-Support.zip) and extract it to a new folder on a local drive.
+1. Extract `TrueGear-Support.zip` into a new folder.
 2. If Titanfall 2 or CircuitLord is running, close it. Run `Start-TrueGear.cmd` from the extracted folder.
 3. In **Titanfall 2 VR → Addons**, find **TrueGear Support**. Select **Install** the first time or **Update** if a newer version is available. If it already says **Installed**, skip this step.
 
@@ -29,7 +38,7 @@ Game effects take priority to prevent double pulses.
 
 Open **VR Settings** from the main menu or pause menu. At the bottom, click **OpenXR Vibrations** or press **X** on your controller until it reads **OpenXR Vibrations (Off)**. Start or resume gameplay to apply the change. Select **On** in the same place to turn it back on.
 
-**Off** stops controller rumble from reaching the vest. Your controllers still vibrate, and the 62 game effects stay active. To disable forwarding from startup for one session, including the main menu, run `Start-TrueGear.cmd -NoControllerHaptics`.
+**Off** stops controller rumble from reaching the vest. Your controllers still vibrate, and the 92 game effects stay active. To disable forwarding from startup for one session, including the main menu, run `Start-TrueGear.cmd -NoControllerHaptics`.
 
 ## What you’ll feel
 
@@ -41,7 +50,7 @@ Open **VR Settings** from the main menu or pause menu. At the bottom, click **Op
 - A sweep from your lower abdomen around both hips to your lower back as you start a slide.
 - A wave across all 40 vest motors, rising from waist to shoulders on death and sweeping downward on a fatal fall.
 
-[All 62 effects](PATTERNS.md) · Some effects are campaign-only.
+[All 92 effects](PATTERNS.md) · Some effects are campaign-only.
 
 ## Credits
 

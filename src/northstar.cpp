@@ -100,7 +100,7 @@ Binding controllerSetting{};
 struct Lifecycle {
     virtual void init(HMODULE, const void*, bool) {
         logging::Open();
-        logging::Info("plugin_start version=0.2.8");
+        logging::Info("plugin_start version=0.2.9 transport=register_app");
         feedback::StartPlayer();
     }
     virtual void finalize() {
