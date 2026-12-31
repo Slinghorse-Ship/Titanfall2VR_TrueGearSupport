@@ -18,7 +18,7 @@ class Player {
     std::atomic<int> registration{0};
 
 public:
-    // Per WebSocket session, independent of the Shake queue and OpenXR.
+    // Per WebSocket session, independent of the Shake queue.
     static std::string hello() {
         return R"({"Method":"register_app","Body":")" + base64("1237970;Titanfall2") + R"(","ReqId":"1"})";
     }

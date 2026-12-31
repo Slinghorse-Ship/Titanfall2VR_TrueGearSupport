@@ -25,8 +25,13 @@ def entry_for(package):
             prefix + "openxr/TF2VR_OpenXRVibrations.dll", prefix + "openxr/truegear-openxr.json",
             prefix + "Northstar-LICENSE.txt",
         }
+        if version=='0.2.10':
+            expected.update(prefix+s for s in ('TrueGear-LICENSE.txt','JSON-LICENSE.txt','titanfall2-truegear.json'))
+            expected.update(prefix+'mod/scripts/vscripts/'+s for s in (
+                'tf2vr_pickups.gnut','tf2vr_eye_case.gnut','weapons/_vortex.nut','weapons/_particle_wall.gnut',
+                'weapons/mp_titanweapon_heat_shield.nut','weapons/mp_titanability_basic_block.nut','weapons/mp_titanweapon_vortex_shield.nut'))
         for script in meta["Scripts"]:
-            if not re.fullmatch(r"tf2vr_[a-z0-9_]+\.nut", script["Path"]):
+            if not re.fullmatch(r"(?:tf2vr_[a-z0-9_]+\.nut|tg_events_hands\.gnut|tg_events_titan_shields\.nut)", script["Path"]):
                 raise ValueError("Invalid script path")
             expected.add(prefix + "mod/scripts/vscripts/" + script["Path"])
         names = archive.namelist()

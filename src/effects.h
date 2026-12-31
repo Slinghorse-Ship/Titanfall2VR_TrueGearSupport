@@ -96,6 +96,28 @@ inline int nominal(const std::string& key) {
     if (key=="recoil_titan_rockets" || key=="explosion") return 80;
     if (key=="titan_hit" || key=="titan_destroyed") return 85;
     if (key.rfind("recoil_shotgun_",0)==0) return kEffectMax;
+    if (key=="titan_gun_shield_impact") return 67;
+    if (key=="titan_heat_shield_impact") return 63;
+    if (key=="titan_particle_wall_impact") return 61;
+    if (key=="titan_sword_block_impact") return 71;
+    if (key=="titan_vortex_shield_impact") return 64;
+    if (key=="titan_vortex_shield_reflect") return 80;
+    if (key=="vr_item_grabbed_left") return 42;
+    if (key=="vr_item_grabbed_right") return 42;
+    if (key=="combat_damage_taken_nondirectional") return 65;
+    if (key=="vr_slot_item_taken_left_shoulder") return 53;
+    if (key=="vr_slot_item_stored_left_shoulder") return 41;
+    if (key=="vr_ammo_pouch_taken_left_shoulder") return 46;
+    if (key=="vr_slot_item_taken_right_shoulder") return 53;
+    if (key=="vr_slot_item_stored_right_shoulder") return 41;
+    if (key=="vr_ammo_pouch_taken_right_shoulder") return 46;
+    if (key=="vr_slot_item_taken_shoulders") return 53;
+    if (key=="vr_slot_item_stored_shoulders") return 41;
+    if (key=="vr_ammo_pouch_taken_shoulders") return 46;
+    if (key=="vr_slot_item_taken_left_hip") return 53;
+    if (key=="vr_slot_item_stored_left_hip") return 41;
+    if (key=="vr_slot_item_taken_right_hip") return 53;
+    if (key=="vr_slot_item_stored_right_hip") return 41;
     return 70;
 }
 
@@ -137,6 +159,28 @@ inline Pattern timeline(const std::string& key, float gain, float yaw, float hei
     const int mid = std::max(kMinimumStrength,(hi*3+2)/4);
     const int lo = std::max(kMinimumStrength,hi/2);
 
+    if (key=="titan_gun_shield_impact") return {{0,48,hi,{3,7,11}}, {48,96,mid,{6,10,107}}};
+    if (key=="titan_heat_shield_impact") return {{0,48,hi,{12,15,9,10}}, {48,96,mid,{4,7,5,6}}};
+    if (key=="titan_particle_wall_impact") return {{0,48,hi,{4,7,8,11}}, {48,96,mid,{0,3,12,15}}};
+    if (key=="titan_sword_block_impact") return {{0,48,hi,{12,9,6}}, {48,96,mid,{3,103,107}}};
+    if (key=="titan_vortex_shield_impact") return {{0,48,hi,{4,7,12,15}}, {48,96,mid,{5,6,9,10}}};
+    if (key=="titan_vortex_shield_reflect") return {{0,48,hi,{105,106,109,110}}, {48,96,mid,{1,2,5,6}}, {96,144,lo,{0,3,4,7}}};
+    if (key=="vr_item_grabbed_left") return {{0,48,hi,{4,104}}, {48,96,mid,{8,108}}};
+    if (key=="vr_item_grabbed_right") return {{0,48,hi,{7,107}}, {48,96,mid,{11,111}}};
+    if (key=="combat_damage_taken_nondirectional") return {{0,48,hi,{5,6,105,106}}, {48,96,mid,{9,10,109,110}}};
+    if (key=="vr_slot_item_taken_left_shoulder") return {{0,48,hi,{100,101}}, {48,96,mid,{0,4}}};
+    if (key=="vr_slot_item_stored_left_shoulder") return {{0,48,hi,{0,4}}, {48,96,mid,{100,101}}};
+    if (key=="vr_ammo_pouch_taken_left_shoulder") return {{0,48,hi,{100,101}}, {48,96,mid,{104,105}}, {96,144,lo,{0,4}}};
+    if (key=="vr_slot_item_taken_right_shoulder") return {{0,48,hi,{102,103}}, {48,96,mid,{3,7}}};
+    if (key=="vr_slot_item_stored_right_shoulder") return {{0,48,hi,{3,7}}, {48,96,mid,{102,103}}};
+    if (key=="vr_ammo_pouch_taken_right_shoulder") return {{0,48,hi,{102,103}}, {48,96,mid,{106,107}}, {96,144,lo,{3,7}}};
+    if (key=="vr_slot_item_taken_shoulders") return {{0,48,hi,{100,103}}, {48,96,mid,{0,3}}};
+    if (key=="vr_slot_item_stored_shoulders") return {{0,48,hi,{0,3}}, {48,96,mid,{100,103}}};
+    if (key=="vr_ammo_pouch_taken_shoulders") return {{0,48,hi,{100,103}}, {48,96,mid,{104,107}}, {96,144,lo,{0,3}}};
+    if (key=="vr_slot_item_taken_left_hip") return {{0,48,hi,{116,112}}, {48,96,mid,{16,12}}};
+    if (key=="vr_slot_item_stored_left_hip") return {{0,48,hi,{16,12}}, {48,96,mid,{116,112}}};
+    if (key=="vr_slot_item_taken_right_hip") return {{0,48,hi,{119,115}}, {48,96,mid,{19,15}}};
+    if (key=="vr_slot_item_stored_right_hip") return {{0,48,hi,{19,15}}, {48,96,mid,{119,115}}};
     if (key.size()>2 && key[key.size()-2]=='_' && (key.back()=='l' || key.back()=='r')) {
         auto pattern = handPattern(key.substr(0,key.size()-2),hi,mid,lo);
         if (key.back()=='r')

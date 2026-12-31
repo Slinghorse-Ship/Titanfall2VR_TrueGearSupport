@@ -44,7 +44,14 @@ with zipfile.ZipFile(package) as z:
         assert forbidden.lower() not in bridge.lower()
     assert z.read(mod+'Northstar-LICENSE.txt')==pathlib.Path('Northstar-LICENSE.txt').read_bytes()
     assert len(z.namelist())==len(set(z.namelist()))
-    assert set(z.namelist())=={dll,mod+'mod.json',mod+'Northstar-LICENSE.txt',xr,relay} | {
+    manifest=json.loads(pathlib.Path("build/generated/vr_overrides.manifest.json").read_text())
+    assert len(manifest['files'])==7
+    extra={mod+'titanfall2-truegear.json',mod+'TrueGear-LICENSE.txt',mod+'JSON-LICENSE.txt'}
+    for record in manifest['files'].values():
+        path=mod+record['output']
+        assert hashlib.sha256(z.read(path)).hexdigest()==record['output_sha256']
+        extra.add(path)
+    assert set(z.namelist())==extra | {dll,mod+'mod.json',mod+'Northstar-LICENSE.txt',xr,relay} | {
         mod+'mod/scripts/vscripts/'+s['Path'] for s in meta['Scripts']}
 with zipfile.ZipFile(kit.parent/'TrueGear-Support.zip') as outer:
     docs = {'CREDITS.md','PATTERNS.md','Northstar-LICENSE.txt','README.md'}

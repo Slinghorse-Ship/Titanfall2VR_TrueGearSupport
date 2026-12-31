@@ -1,0 +1,691 @@
+{
+  "app_id": "1237970",
+  "api_key": "Titanfall2",
+  "enabled": true,
+  "routes": {
+    "player_double_jump": {
+      "enabled": true,
+      "uuid": "player_double_jump",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "player_phase_in": {
+      "enabled": true,
+      "uuid": "player_phase_in",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "player_phase_out": {
+      "enabled": true,
+      "uuid": "player_phase_out",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "player_execution": {
+      "enabled": true,
+      "uuid": "player_execution",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "player_melee": {
+      "enabled": true,
+      "uuid": "player_melee",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "player_wall_hang": {
+      "enabled": true,
+      "uuid": "player_wall_hang",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "shield_broken": {
+      "enabled": true,
+      "uuid": "shield_broken",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "shield_restored": {
+      "enabled": true,
+      "uuid": "shield_restored",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_core_end": {
+      "enabled": true,
+      "uuid": "titan_core_end",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_doomed": {
+      "enabled": true,
+      "uuid": "titan_doomed",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "shield_vortex": {
+      "enabled": true,
+      "uuid": "shield_vortex",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "shield_heat": {
+      "enabled": true,
+      "uuid": "shield_heat",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "shield_wall": {
+      "enabled": true,
+      "uuid": "shield_wall",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "shield_sword": {
+      "enabled": true,
+      "uuid": "shield_sword",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "shield_gun": {
+      "enabled": true,
+      "uuid": "shield_gun",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_rail_shot": {
+      "enabled": true,
+      "uuid": "titan_rail_shot",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_predator": {
+      "enabled": true,
+      "uuid": "titan_predator",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_thermite": {
+      "enabled": true,
+      "uuid": "titan_thermite",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_leadwall": {
+      "enabled": true,
+      "uuid": "titan_leadwall",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_splitter": {
+      "enabled": true,
+      "uuid": "titan_splitter",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "begin_wallrun": {
+      "enabled": true,
+      "uuid": "begin_wallrun",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "end_wallrun": {
+      "enabled": true,
+      "uuid": "end_wallrun",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "player_jump": {
+      "enabled": true,
+      "uuid": "player_jump",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "player_land": {
+      "enabled": true,
+      "uuid": "player_land",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "player_slide": {
+      "enabled": true,
+      "uuid": "player_slide",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "player_mantle": {
+      "enabled": true,
+      "uuid": "player_mantle",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "player_dodge": {
+      "enabled": true,
+      "uuid": "player_dodge",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "zipline": {
+      "enabled": true,
+      "uuid": "zipline",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "player_spawned": {
+      "enabled": true,
+      "uuid": "player_spawned",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "player_enter_titan": {
+      "enabled": true,
+      "uuid": "player_enter_titan",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "player_exit_titan": {
+      "enabled": true,
+      "uuid": "player_exit_titan",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "player_killed": {
+      "enabled": true,
+      "uuid": "player_killed",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "falling_die": {
+      "enabled": true,
+      "uuid": "falling_die",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "body_hit": {
+      "enabled": true,
+      "uuid": "body_hit",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "impact": {
+      "enabled": true,
+      "uuid": "impact",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "explosion": {
+      "enabled": true,
+      "uuid": "explosion",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "shield_damage": {
+      "enabled": true,
+      "uuid": "shield_damage",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "heartbeat": {
+      "enabled": true,
+      "uuid": "heartbeat",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "healing": {
+      "enabled": true,
+      "uuid": "healing",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "grenade_take": {
+      "enabled": true,
+      "uuid": "grenade_take",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "grenade_store": {
+      "enabled": true,
+      "uuid": "grenade_store",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "grenade_throw": {
+      "enabled": true,
+      "uuid": "grenade_throw",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "timeshift_charge": {
+      "enabled": true,
+      "uuid": "timeshift_charge",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "timeshift": {
+      "enabled": true,
+      "uuid": "timeshift",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "enemy_footstep": {
+      "enabled": true,
+      "uuid": "enemy_footstep",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titanfall": {
+      "enabled": true,
+      "uuid": "titanfall",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_footstep": {
+      "enabled": true,
+      "uuid": "titan_footstep",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_hit": {
+      "enabled": true,
+      "uuid": "titan_hit",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_destroyed": {
+      "enabled": true,
+      "uuid": "titan_destroyed",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_core_ready": {
+      "enabled": true,
+      "uuid": "titan_core_ready",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_core_charge": {
+      "enabled": true,
+      "uuid": "titan_core_charge",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_core_active": {
+      "enabled": true,
+      "uuid": "titan_core_active",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_flight": {
+      "enabled": true,
+      "uuid": "titan_flight",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_laser": {
+      "enabled": true,
+      "uuid": "titan_laser",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_melee": {
+      "enabled": true,
+      "uuid": "titan_melee",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_shield_start": {
+      "enabled": true,
+      "uuid": "titan_shield_start",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_tactical": {
+      "enabled": true,
+      "uuid": "titan_tactical",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "charge_railgun": {
+      "enabled": true,
+      "uuid": "charge_railgun",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_titan": {
+      "enabled": true,
+      "uuid": "recoil_titan",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_titan_rockets": {
+      "enabled": true,
+      "uuid": "recoil_titan_rockets",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_smg_l": {
+      "enabled": true,
+      "uuid": "recoil_smg_l",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_smg_r": {
+      "enabled": true,
+      "uuid": "recoil_smg_r",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_lmg_l": {
+      "enabled": true,
+      "uuid": "recoil_lmg_l",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_lmg_r": {
+      "enabled": true,
+      "uuid": "recoil_lmg_r",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_sniper_l": {
+      "enabled": true,
+      "uuid": "recoil_sniper_l",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_sniper_r": {
+      "enabled": true,
+      "uuid": "recoil_sniper_r",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_antititan_l": {
+      "enabled": true,
+      "uuid": "recoil_antititan_l",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_antititan_r": {
+      "enabled": true,
+      "uuid": "recoil_antititan_r",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_special_l": {
+      "enabled": true,
+      "uuid": "recoil_special_l",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_special_r": {
+      "enabled": true,
+      "uuid": "recoil_special_r",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "draw_primary_l": {
+      "enabled": true,
+      "uuid": "draw_primary_l",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "draw_primary_r": {
+      "enabled": true,
+      "uuid": "draw_primary_r",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "draw_secondary_l": {
+      "enabled": true,
+      "uuid": "draw_secondary_l",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "draw_secondary_r": {
+      "enabled": true,
+      "uuid": "draw_secondary_r",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "reload_magazine_out_l": {
+      "enabled": true,
+      "uuid": "reload_magazine_out_l",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "reload_magazine_out_r": {
+      "enabled": true,
+      "uuid": "reload_magazine_out_r",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "reload_magazine_in_l": {
+      "enabled": true,
+      "uuid": "reload_magazine_in_l",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "reload_magazine_in_r": {
+      "enabled": true,
+      "uuid": "reload_magazine_in_r",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "reload_rack_l": {
+      "enabled": true,
+      "uuid": "reload_rack_l",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "reload_rack_r": {
+      "enabled": true,
+      "uuid": "reload_rack_r",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "charge_rifle_l": {
+      "enabled": true,
+      "uuid": "charge_rifle_l",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "charge_rifle_r": {
+      "enabled": true,
+      "uuid": "charge_rifle_r",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_automatic_l": {
+      "enabled": true,
+      "uuid": "recoil_automatic_l",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_automatic_r": {
+      "enabled": true,
+      "uuid": "recoil_automatic_r",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_pistol_l": {
+      "enabled": true,
+      "uuid": "recoil_pistol_l",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_pistol_r": {
+      "enabled": true,
+      "uuid": "recoil_pistol_r",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_rifle_l": {
+      "enabled": true,
+      "uuid": "recoil_rifle_l",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_rifle_r": {
+      "enabled": true,
+      "uuid": "recoil_rifle_r",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_heavy_l": {
+      "enabled": true,
+      "uuid": "recoil_heavy_l",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_heavy_r": {
+      "enabled": true,
+      "uuid": "recoil_heavy_r",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_shotgun_l": {
+      "enabled": true,
+      "uuid": "recoil_shotgun_l",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "recoil_shotgun_r": {
+      "enabled": true,
+      "uuid": "recoil_shotgun_r",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "titan_gun_shield_impact": {
+      "enabled": true,
+      "uuid": "titan_gun_shield_impact",
+      "gain_percent": 100,
+      "cooldown_ms": 40
+    },
+    "titan_heat_shield_impact": {
+      "enabled": true,
+      "uuid": "titan_heat_shield_impact",
+      "gain_percent": 100,
+      "cooldown_ms": 40
+    },
+    "titan_particle_wall_impact": {
+      "enabled": true,
+      "uuid": "titan_particle_wall_impact",
+      "gain_percent": 100,
+      "cooldown_ms": 40
+    },
+    "titan_sword_block_impact": {
+      "enabled": true,
+      "uuid": "titan_sword_block_impact",
+      "gain_percent": 100,
+      "cooldown_ms": 40
+    },
+    "titan_vortex_shield_impact": {
+      "enabled": true,
+      "uuid": "titan_vortex_shield_impact",
+      "gain_percent": 100,
+      "cooldown_ms": 40
+    },
+    "titan_vortex_shield_reflect": {
+      "enabled": true,
+      "uuid": "titan_vortex_shield_reflect",
+      "gain_percent": 100,
+      "cooldown_ms": 40
+    },
+    "vr_item_grabbed_left": {
+      "enabled": true,
+      "uuid": "vr_item_grabbed_left",
+      "gain_percent": 100,
+      "cooldown_ms": 90
+    },
+    "vr_item_grabbed_right": {
+      "enabled": true,
+      "uuid": "vr_item_grabbed_right",
+      "gain_percent": 100,
+      "cooldown_ms": 90
+    },
+    "combat_damage_taken_nondirectional": {
+      "enabled": true,
+      "uuid": "combat_damage_taken_nondirectional",
+      "gain_percent": 100,
+      "cooldown_ms": 0
+    },
+    "vr_slot_item_taken_left_shoulder": {
+      "enabled": true,
+      "uuid": "vr_slot_item_taken_left_shoulder",
+      "gain_percent": 100,
+      "cooldown_ms": 90
+    },
+    "vr_slot_item_stored_left_shoulder": {
+      "enabled": true,
+      "uuid": "vr_slot_item_stored_left_shoulder",
+      "gain_percent": 100,
+      "cooldown_ms": 90
+    },
+    "vr_ammo_pouch_taken_left_shoulder": {
+      "enabled": true,
+      "uuid": "vr_ammo_pouch_taken_left_shoulder",
+      "gain_percent": 100,
+      "cooldown_ms": 90
+    },
+    "vr_slot_item_taken_right_shoulder": {
+      "enabled": true,
+      "uuid": "vr_slot_item_taken_right_shoulder",
+      "gain_percent": 100,
+      "cooldown_ms": 90
+    },
+    "vr_slot_item_stored_right_shoulder": {
+      "enabled": true,
+      "uuid": "vr_slot_item_stored_right_shoulder",
+      "gain_percent": 100,
+      "cooldown_ms": 90
+    },
+    "vr_ammo_pouch_taken_right_shoulder": {
+      "enabled": true,
+      "uuid": "vr_ammo_pouch_taken_right_shoulder",
+      "gain_percent": 100,
+      "cooldown_ms": 90
+    },
+    "vr_slot_item_taken_shoulders": {
+      "enabled": true,
+      "uuid": "vr_slot_item_taken_shoulders",
+      "gain_percent": 100,
+      "cooldown_ms": 90
+    },
+    "vr_slot_item_stored_shoulders": {
+      "enabled": true,
+      "uuid": "vr_slot_item_stored_shoulders",
+      "gain_percent": 100,
+      "cooldown_ms": 90
+    },
+    "vr_ammo_pouch_taken_shoulders": {
+      "enabled": true,
+      "uuid": "vr_ammo_pouch_taken_shoulders",
+      "gain_percent": 100,
+      "cooldown_ms": 90
+    },
+    "vr_slot_item_taken_left_hip": {
+      "enabled": true,
+      "uuid": "vr_slot_item_taken_left_hip",
+      "gain_percent": 100,
+      "cooldown_ms": 90
+    },
+    "vr_slot_item_stored_left_hip": {
+      "enabled": true,
+      "uuid": "vr_slot_item_stored_left_hip",
+      "gain_percent": 100,
+      "cooldown_ms": 90
+    },
+    "vr_slot_item_taken_right_hip": {
+      "enabled": true,
+      "uuid": "vr_slot_item_taken_right_hip",
+      "gain_percent": 100,
+      "cooldown_ms": 90
+    },
+    "vr_slot_item_stored_right_hip": {
+      "enabled": true,
+      "uuid": "vr_slot_item_stored_right_hip",
+      "gain_percent": 100,
+      "cooldown_ms": 90
+    }
+  }
+}

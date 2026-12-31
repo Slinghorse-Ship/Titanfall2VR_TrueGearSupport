@@ -27,3 +27,7 @@ This is an independent community project. The original addon revision linked abo
 ## Event comparison
 
 [vr-commiter/Titanfall2](https://github.com/vr-commiter/Titanfall2) served as a reference for the Player registration protocol and available movement and Titan events. The additional vibration patterns are original to this addon.
+
+## 0.2.10 integration
+
+The seven-overlay generator, VPK reader adapter and adapted shield handling are from [vr-commiter/Titanfall2](https://github.com/vr-commiter/Titanfall2/tree/50e61401bc894578235d93dda4ddd88fff01392e), used under [MIT](TrueGear-LICENSE.txt). [nlohmann/json](JSON-LICENSE.txt) parses the local configuration. See [provenance](INTEGRATION.md).

@@ -12,3 +12,5 @@ sh tests/loader/test.sh
 sh tests/plugin.sh
 python3 tests/script_events.py "$SQ"
 python3 tests/coverage.py
+
+python3 tests/events_210.py "$SQ"

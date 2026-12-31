@@ -16,6 +16,8 @@ void function TG_Campaign()
     AddCallback_OnPlayerKilled( TG_Killed )
     AddSoulDeathCallback( TG_Soul )
     AddClientCommandNotifyCallback( "tf2vr_store_grenade", TG_Store )
+    AddClientCommandNotifyCallback( "tf2vr_draw", TG_DrawAck )
+    AddClientCommandNotifyCallback( "tf2vr_pickup", TG_WorldAck )
     if ( GetMapName() == "sp_timeshift_spoke02" || GetMapName() == "sp_hub_timeshift" )
         AddCallback_OnTimeShiftAbilityUsed( TG_Windup )
     thread TG_CheckpointLoop()
@@ -23,6 +25,26 @@ void function TG_Campaign()
 }
 
 #if TF2VR_TRUEGEAR
+// A world pickup can change gun_slot too. Only accepted draw commands
+// identify a body holster. Store the ticket, never just the slot mask.
+void function TG_DrawAck( entity player, array<string> args )
+{
+    if ( args.len() != 2 || !IsValid( player ) || !IsAlive( player ) )
+        return
+    int ticket = args[0].tointeger()
+    if ( ticket > 0 && GetConVarInt( "tf2vr_gun_ack" ) == ticket )
+        SetConVarInt( "tf2vr_tg_draw_ticket", ticket )
+}
+
+void function TG_WorldAck( entity player, array<string> args )
+{
+    if ( args.len() != 9 || !IsValid( player ) || !IsAlive( player ) )
+        return
+    int ticket = args[0].tointeger()
+    if ( args[2].tointeger() == 0 && ticket > 0 && GetConVarInt( "tf2vr_gun_ack" ) == ticket )
+        SetConVarInt( "tf2vr_tg_pickup_ticket", ticket )
+}
+
 // Single-player only. No commands to clients or modifications to the player.
 void function TG_Killed( entity victim, entity attacker, var damageInfo )
 {

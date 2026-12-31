@@ -2,9 +2,9 @@
 
 Download [TrueGear-Support.zip](https://github.com/Slinghorse-Ship/Titanfall2VR_TrueGearSupport/releases/latest/download/TrueGear-Support.zip) from the latest release. The starter adds TrueGear to CircuitLord locally. GitHub’s **Download ZIP** gives you the source code. If you already have the launcher kit, follow the [installation steps](README.md#installation).
 
-## Build on Linux
+## Build with reviewed game inputs
 
-Install Python 3 and LLVM-MinGW for Windows x64, then run `sh build.sh`. The build fetches and verifies three pinned OpenXR headers.
+Use Python 3.10+, LLVM-MinGW x64 and a local game installation. Build [the pinned VPK reader](mod/tools/vendor/SOURCES.md) with LF line endings and Go 1.24.0 on Windows. Run `python integrate.py GAME_ROOT PATH_TO_TF2_VPK2TAR` on Windows. This checks seven sources and stages their local overlays and the pinned JSON header under build. For a shell build use `sh build.sh GAME_ROOT PATH_TO_TF2_VPK2TAR` on a Windows environment with the indicated tools. The plugin needs `-DTG_ROUTING`. See [integration notes](INTEGRATION.md).
 
 ## Packages
 

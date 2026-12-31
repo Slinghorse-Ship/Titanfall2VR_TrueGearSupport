@@ -1,3 +1,4 @@
+::DF_NO_INDICATOR <- 8192
 ::DF_IMPACT <- 1
 ::DF_MELEE <- 2
 ::DF_BULLET <- 4
@@ -158,7 +159,7 @@ TG_Campaign()
 TG_Observe()
 TG_Campaign()
 assert(damageBindings==513 && killBindings==1)
-assert(bound.len()==519 && bound[-1]==TG_Damage && bound[511]==TG_Damage)
+assert(bound.len()==521 && bound[-1]==TG_Damage && bound[511]==TG_Damage)
 assert(bound.windup==TG_Windup && bound.kill==TG_Killed && bound.npc_titan==TG_WatchTitan)
 foreach (amt in [0.0,1.0]) foreach (t in [true,false]) foreach (cause in [4,7]) {
     for(local bits=0;bits<64;bits++) {
@@ -166,7 +167,7 @@ foreach (amt in [0.0,1.0]) foreach (t in [true,false]) foreach (cause in [4,7]) 
         assert((TG_ClassifyDamage(amt,bits,cause,t)=="body_hit")==body)
     }
 }
-foreach (f in [0,1,16,32]) TG_Damage(5,Vec(0,1,0),f,7,null)
+foreach (f in [0,1,16,32]) TG_Damage(5,Vec(0,1,0),f,7,pilot)
 pilot.titan=true
 TG_Damage(5,Vec(0,1,0),1,7,null)
 pilot.titan=false

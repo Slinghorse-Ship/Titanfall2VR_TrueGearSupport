@@ -76,6 +76,8 @@ void function TG_Damage( float amount, vector origin, int flags, int cause, enti
     }
     string kind = TG_ClassifyDamage( amount, flags, cause, p.IsTitan() )
     TG_Log( "damage source=" + cause + " flags=" + flags + " amount=" + amount )
+    if ( kind == "impact" && ( flags & DF_NO_INDICATOR ) != 0 )
+        kind = "combat_damage_taken_nondirectional"
     if ( kind != "" )
         TG_Play( kind, 1.0, TG_Direction( p, origin ), 0.0 )
 }
@@ -123,7 +125,8 @@ void function TG_Inventory( var s, string side, float now )
     if ( TG_Rising( s, "draw", GetConVarInt( "tf2vr_gun_ack" ) ) )
     {
         local slot = GetConVarInt( "tf2vr_gun_slot" )
-        TG_Cue( (slot == 0 ? "draw_primary_" : "draw_secondary_") + side )
+        if ( IsMultiplayer() || ( GetConVarInt( "tf2vr_tg_draw_ticket" ) != GetConVarInt( "tf2vr_gun_ack" ) && GetConVarInt( "tf2vr_tg_pickup_ticket" ) != GetConVarInt( "tf2vr_gun_ack" ) ) )
+            TG_Cue( (slot == 0 ? "draw_primary_" : "draw_secondary_") + side )
     }
     if ( TG_Rising( s, "take", GetConVarInt( "tf2vr_grenade_ack" ) ) )
         TG_Cue( "grenade_take" )

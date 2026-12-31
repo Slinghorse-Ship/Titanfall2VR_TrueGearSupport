@@ -1,0 +1,13 @@
+{
+  "reference": "50e61401bc894578235d93dda4ddd88fff01392e",
+  "circuitlord": "1.0.33",
+  "inputs": {
+    "tf2vr_pickups.gnut": "4a2ce0228fb7692c13045b325741080aebb2f984545b1559963c543e24511040",
+    "tf2vr_eye_case.gnut": "fb6ce7e00cd246309ccbd66b20daa86082cbc9bbdec6a0811d0f51c150bc1837",
+    "weapons/_vortex.nut": "100bc82da8078d12da54d744511585c0f5243bd00330ef5f196641d50bdcdc18",
+    "weapons/_particle_wall.gnut": "98bbd3439393f7cfa34bb35fd725dc611d208b12002619b1443e9569c268a5fa",
+    "weapons/mp_titanweapon_heat_shield.nut": "53e87eb871cc122672be9e11532a53c3043cf7b8edf935c91f00102f8cdfeb26",
+    "weapons/mp_titanability_basic_block.nut": "c9ce697da624c685159943bc50a1bcf4166479becccaeed67556cf2c121071b8",
+    "weapons/mp_titanweapon_vortex_shield.nut": "4f2a8546f738eeb557cc661c3a54a94fdce257400326f71d18a62a2b0bda7d91"
+  }
+}

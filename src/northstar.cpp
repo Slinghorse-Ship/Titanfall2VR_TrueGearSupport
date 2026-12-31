@@ -69,7 +69,7 @@ int32_t effect(void* stack) noexcept {
     try {
         const auto& api=engine[C];
         auto name=api.stringAt(stack,1);
-        if (name && std::strlen(name)<=32)
+        if (name && std::strlen(name)<=48)
             feedback::Submit(name,api.numberAt(stack,2),
                                      api.numberAt(stack,3),api.numberAt(stack,4),C==0);
     } catch (...) { logging::Warn("event_failure vm=%d",C); }
@@ -100,7 +100,7 @@ Binding controllerSetting{};
 struct Lifecycle {
     virtual void init(HMODULE, const void*, bool) {
         logging::Open();
-        logging::Info("plugin_start version=0.2.9 transport=register_app");
+        logging::Info("plugin_start version=0.2.10 transport=register_app");
         feedback::StartPlayer();
     }
     virtual void finalize() {

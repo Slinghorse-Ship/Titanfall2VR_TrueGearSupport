@@ -6,6 +6,9 @@
 #include "log.h"
 #include "controller_pulse.h"
 #include "player.h"
+#ifdef TG_ROUTING
+#include "routes.h"
+#endif
 #include <chrono>
 #include <condition_variable>
 #include <deque>
@@ -174,6 +177,16 @@ void run() {
 namespace feedback {
 void StartPlayer() {
     std::lock_guard lock(guard);
+#ifdef TG_ROUTING
+    try {
+        wchar_t path[32768]{};
+        auto length=GetModuleFileNameW(nullptr,path,32768);
+        if(!length || length>=32768) throw std::runtime_error("host path");
+        auto root=std::filesystem::path(path).parent_path();
+        routes::load(root/L"TF2VR/mods/Titanfall2VR_truegear/titanfall2-truegear.json");
+        logging::Info("routes loaded=%zu",routes::table.size());
+    } catch (...) {logging::Warn("invalid route config; playback disabled"); return;}
+#endif
     if (worker) return;
     stopping = exited = false;
     try { worker = new std::thread(run); }
@@ -198,6 +211,9 @@ bool Submit(const char* name, float gain, float angle, float height, bool server
     logging::Info("event %s source=%s gain=%.3f angle=%.1f height=%.2f", key.c_str(),server?"campaign":"client",gain,angle,height);
     if (!online || stopping) { logging::Info("drop %s offline",key.c_str()); return false; }
     const auto now = Clock::now();
+#ifdef TG_ROUTING
+    if(!routes::select(key,pattern,gain,angle,height,now))return false;
+#endif
     if (key == "player_jump" || key == "player_double_jump" || key == "player_land") {
         auto& move = key == "player_jump" ? jump : key == "player_double_jump" ? doubleJump : land;
         // Preserve distinct local jumps (including double jump). Reject a

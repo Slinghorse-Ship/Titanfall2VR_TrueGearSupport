@@ -26,7 +26,7 @@ for helper, args, declarations in [
     for decl in declarations:
         assert re.search(r'^\s*'+decl+r'\s*=', block, re.M), f'{helper} needs {decl}'
 assert re.search(r'string function TG_Ability\(\s*string id,\s*bool center\s*\)',client)
-src = '\n'.join(p.read_text() for p in sorted(root.glob('*.nut')))
+src = '\n'.join(p.read_text() for p in sorted(root.glob('tf2vr_*.nut')))
 # Respawn's named file-local structs become separate tables in the simulator.
 def state_table(m):
     fields = []
