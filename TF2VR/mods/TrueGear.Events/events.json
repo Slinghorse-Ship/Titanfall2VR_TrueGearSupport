@@ -1,0 +1,462 @@
+{
+  "name": "Titanfall2",
+  "app_id": "1237970",
+  "events": [
+    {
+      "key": "player_double_jump",
+      "source": "game"
+    },
+    {
+      "key": "player_phase_in",
+      "source": "game"
+    },
+    {
+      "key": "player_phase_out",
+      "source": "game"
+    },
+    {
+      "key": "player_execution",
+      "source": "game"
+    },
+    {
+      "key": "player_melee",
+      "source": "game"
+    },
+    {
+      "key": "player_wall_hang",
+      "source": "game"
+    },
+    {
+      "key": "shield_broken",
+      "source": "game"
+    },
+    {
+      "key": "shield_restored",
+      "source": "game"
+    },
+    {
+      "key": "titan_core_end",
+      "source": "game"
+    },
+    {
+      "key": "titan_doomed",
+      "source": "game"
+    },
+    {
+      "key": "shield_vortex",
+      "source": "game"
+    },
+    {
+      "key": "shield_heat",
+      "source": "game"
+    },
+    {
+      "key": "shield_wall",
+      "source": "game"
+    },
+    {
+      "key": "shield_sword",
+      "source": "game"
+    },
+    {
+      "key": "shield_gun",
+      "source": "game"
+    },
+    {
+      "key": "titan_rail_shot",
+      "source": "game"
+    },
+    {
+      "key": "titan_predator",
+      "source": "game"
+    },
+    {
+      "key": "titan_thermite",
+      "source": "game"
+    },
+    {
+      "key": "titan_leadwall",
+      "source": "game"
+    },
+    {
+      "key": "titan_splitter",
+      "source": "game"
+    },
+    {
+      "key": "begin_wallrun",
+      "source": "game"
+    },
+    {
+      "key": "end_wallrun",
+      "source": "game"
+    },
+    {
+      "key": "player_jump",
+      "source": "game"
+    },
+    {
+      "key": "player_land",
+      "source": "game"
+    },
+    {
+      "key": "player_slide",
+      "source": "game"
+    },
+    {
+      "key": "player_mantle",
+      "source": "game"
+    },
+    {
+      "key": "player_dodge",
+      "source": "game"
+    },
+    {
+      "key": "zipline",
+      "source": "game"
+    },
+    {
+      "key": "player_spawned",
+      "source": "game"
+    },
+    {
+      "key": "player_enter_titan",
+      "source": "game"
+    },
+    {
+      "key": "player_exit_titan",
+      "source": "game"
+    },
+    {
+      "key": "player_killed",
+      "source": "game"
+    },
+    {
+      "key": "falling_die",
+      "source": "game"
+    },
+    {
+      "key": "body_hit",
+      "source": "game"
+    },
+    {
+      "key": "impact",
+      "source": "game"
+    },
+    {
+      "key": "explosion",
+      "source": "game"
+    },
+    {
+      "key": "shield_damage",
+      "source": "game"
+    },
+    {
+      "key": "heartbeat",
+      "source": "game"
+    },
+    {
+      "key": "healing",
+      "source": "game"
+    },
+    {
+      "key": "grenade_take",
+      "source": "game"
+    },
+    {
+      "key": "grenade_store",
+      "source": "game"
+    },
+    {
+      "key": "grenade_throw",
+      "source": "game"
+    },
+    {
+      "key": "timeshift_charge",
+      "source": "game"
+    },
+    {
+      "key": "timeshift",
+      "source": "game"
+    },
+    {
+      "key": "enemy_footstep",
+      "source": "game"
+    },
+    {
+      "key": "titanfall",
+      "source": "game"
+    },
+    {
+      "key": "titan_footstep",
+      "source": "game"
+    },
+    {
+      "key": "titan_hit",
+      "source": "game"
+    },
+    {
+      "key": "titan_destroyed",
+      "source": "game"
+    },
+    {
+      "key": "titan_core_ready",
+      "source": "game"
+    },
+    {
+      "key": "titan_core_charge",
+      "source": "game"
+    },
+    {
+      "key": "titan_core_active",
+      "source": "game"
+    },
+    {
+      "key": "titan_flight",
+      "source": "game"
+    },
+    {
+      "key": "titan_laser",
+      "source": "game"
+    },
+    {
+      "key": "titan_melee",
+      "source": "game"
+    },
+    {
+      "key": "titan_shield_start",
+      "source": "game"
+    },
+    {
+      "key": "titan_tactical",
+      "source": "game"
+    },
+    {
+      "key": "charge_railgun",
+      "source": "game"
+    },
+    {
+      "key": "recoil_titan",
+      "source": "game"
+    },
+    {
+      "key": "recoil_titan_rockets",
+      "source": "game"
+    },
+    {
+      "key": "recoil_smg_l",
+      "source": "game"
+    },
+    {
+      "key": "recoil_smg_r",
+      "source": "game"
+    },
+    {
+      "key": "recoil_lmg_l",
+      "source": "game"
+    },
+    {
+      "key": "recoil_lmg_r",
+      "source": "game"
+    },
+    {
+      "key": "recoil_sniper_l",
+      "source": "game"
+    },
+    {
+      "key": "recoil_sniper_r",
+      "source": "game"
+    },
+    {
+      "key": "recoil_antititan_l",
+      "source": "game"
+    },
+    {
+      "key": "recoil_antititan_r",
+      "source": "game"
+    },
+    {
+      "key": "recoil_special_l",
+      "source": "game"
+    },
+    {
+      "key": "recoil_special_r",
+      "source": "game"
+    },
+    {
+      "key": "draw_primary_l",
+      "source": "game"
+    },
+    {
+      "key": "draw_primary_r",
+      "source": "game"
+    },
+    {
+      "key": "draw_secondary_l",
+      "source": "game"
+    },
+    {
+      "key": "draw_secondary_r",
+      "source": "game"
+    },
+    {
+      "key": "reload_magazine_out_l",
+      "source": "game"
+    },
+    {
+      "key": "reload_magazine_out_r",
+      "source": "game"
+    },
+    {
+      "key": "reload_magazine_in_l",
+      "source": "game"
+    },
+    {
+      "key": "reload_magazine_in_r",
+      "source": "game"
+    },
+    {
+      "key": "reload_rack_l",
+      "source": "game"
+    },
+    {
+      "key": "reload_rack_r",
+      "source": "game"
+    },
+    {
+      "key": "charge_rifle_l",
+      "source": "game"
+    },
+    {
+      "key": "charge_rifle_r",
+      "source": "game"
+    },
+    {
+      "key": "recoil_automatic_l",
+      "source": "game"
+    },
+    {
+      "key": "recoil_automatic_r",
+      "source": "game"
+    },
+    {
+      "key": "recoil_pistol_l",
+      "source": "game"
+    },
+    {
+      "key": "recoil_pistol_r",
+      "source": "game"
+    },
+    {
+      "key": "recoil_rifle_l",
+      "source": "game"
+    },
+    {
+      "key": "recoil_rifle_r",
+      "source": "game"
+    },
+    {
+      "key": "recoil_heavy_l",
+      "source": "game"
+    },
+    {
+      "key": "recoil_heavy_r",
+      "source": "game"
+    },
+    {
+      "key": "recoil_shotgun_l",
+      "source": "game"
+    },
+    {
+      "key": "recoil_shotgun_r",
+      "source": "game"
+    },
+    {
+      "key": "titan_gun_shield_impact",
+      "source": "campaign_confirmed"
+    },
+    {
+      "key": "titan_heat_shield_impact",
+      "source": "campaign_confirmed"
+    },
+    {
+      "key": "titan_particle_wall_impact",
+      "source": "campaign_confirmed"
+    },
+    {
+      "key": "titan_sword_block_impact",
+      "source": "campaign_confirmed"
+    },
+    {
+      "key": "titan_vortex_shield_impact",
+      "source": "campaign_confirmed"
+    },
+    {
+      "key": "titan_vortex_shield_reflect",
+      "source": "campaign_confirmed"
+    },
+    {
+      "key": "vr_item_grabbed_left",
+      "source": "campaign_interaction"
+    },
+    {
+      "key": "vr_item_grabbed_right",
+      "source": "campaign_interaction"
+    },
+    {
+      "key": "combat_damage_taken_nondirectional",
+      "source": "game"
+    },
+    {
+      "key": "vr_slot_item_taken_left_shoulder",
+      "source": "campaign_inferred"
+    },
+    {
+      "key": "vr_slot_item_stored_left_shoulder",
+      "source": "campaign_inferred"
+    },
+    {
+      "key": "vr_ammo_pouch_taken_left_shoulder",
+      "source": "campaign_inferred"
+    },
+    {
+      "key": "vr_slot_item_taken_right_shoulder",
+      "source": "campaign_inferred"
+    },
+    {
+      "key": "vr_slot_item_stored_right_shoulder",
+      "source": "campaign_inferred"
+    },
+    {
+      "key": "vr_ammo_pouch_taken_right_shoulder",
+      "source": "campaign_inferred"
+    },
+    {
+      "key": "vr_slot_item_taken_shoulders",
+      "source": "campaign_inferred"
+    },
+    {
+      "key": "vr_slot_item_stored_shoulders",
+      "source": "campaign_inferred"
+    },
+    {
+      "key": "vr_ammo_pouch_taken_shoulders",
+      "source": "campaign_inferred"
+    },
+    {
+      "key": "vr_slot_item_taken_left_hip",
+      "source": "campaign_inferred"
+    },
+    {
+      "key": "vr_slot_item_stored_left_hip",
+      "source": "campaign_inferred"
+    },
+    {
+      "key": "vr_slot_item_taken_right_hip",
+      "source": "campaign_inferred"
+    },
+    {
+      "key": "vr_slot_item_stored_right_hip",
+      "source": "campaign_inferred"
+    }
+  ]
+}

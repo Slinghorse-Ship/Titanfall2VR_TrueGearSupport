@@ -1,0 +1,138 @@
+// Campaign observer for the Cockpit pickup callbacks. No controller relay.
+untyped
+global function TrueGear_ObserveHandPoses
+global function TrueGear_ObserveItemGrip
+global function TrueGear_ItemGripPulse
+
+struct
+{
+    entity owner = null
+    entity weapon = null
+    int draw = -1
+    int world = -1
+    int slot = -1
+    int ammo = -1
+    int empty = 0
+    float last = -10.0
+    float pouchTime = -10.0
+    string pouch = ""
+    string held = ""
+    bool equipped = false
+} tgHands
+
+void function TrueGear_ItemGripPulse( int mask, bool grabbed )
+{
+    // Preserve CircuitLord controller feedback unchanged.
+    TF2VR_PulseHands( mask )
+}
+
+void function TrueGear_ObserveItemGrip( entity player, int side, int target, bool grabbed )
+{
+    if ( !grabbed || target < 1 || target > 3 || (side != 0 && side != 1) )
+        return
+    if ( IsValid( player ) && player == GetLocalClientPlayer() && IsAlive( player ) )
+        TG_Play( side == 0 ? "vr_item_grabbed_left" : "vr_item_grabbed_right", 1.0, 0.0, 0.0 )
+}
+
+string function TG_Shoulder( vector hand, vector leftHip, vector rightHip, float eyeHeight )
+{
+    // Approximate shoulders above tracked hip anchors. A crossed hand can
+    // touch the other shoulder. Refuse ambiguous sides rather than guessing.
+    float dl = (hand.x-leftHip.x)*(hand.x-leftHip.x) + (hand.y-leftHip.y)*(hand.y-leftHip.y)
+    float dr = (hand.x-rightHip.x)*(hand.x-rightHip.x) + (hand.y-rightHip.y)*(hand.y-rightHip.y)
+    if ( hand.z < eyeHeight-17.0 || hand.z > eyeHeight+10.0 || (dl > 210.0 && dr > 210.0) )
+        return ""
+    if ( fabs( dl-dr ) < 8.0 )
+        return "shoulders"
+    return dl < dr ? "left_shoulder" : "right_shoulder"
+}
+
+string function TG_SlotLocation( int slot, string shoulder )
+{
+    if ( slot == 1 ) return "left_hip"
+    if ( slot == 3 ) return "right_hip"
+    if ( slot != 0 ) return ""
+    return shoulder == "" ? "shoulders" : shoulder
+}
+
+void function TrueGear_ObserveHandPoses( vector left, vector right, vector leftHip, vector rightHip )
+{
+    entity p = GetLocalClientPlayer()
+    if ( !IsValid( p ) || !IsAlive( p ) || p != GetLocalViewPlayer() || p.IsTitan() || p.ContextAction_IsActive() )
+    {
+        tgHands.owner = null
+        return
+    }
+    float now = Time()
+    entity w = p.GetActiveWeapon()
+    int draw = GetConVarInt( "tf2vr_tg_draw_ticket" )
+    int world = GetConVarInt( "tf2vr_tg_pickup_ticket" )
+    int empty = GetConVarInt( "tf2vr_reload_empty_grabs" )
+    bool held = IsValid( w ) && !TF2VR_EmptyHands( w )
+    int ammo = held ? w.GetWeaponPrimaryClipCount() : -1
+    bool reset = tgHands.owner != p || now < tgHands.last || now-tgHands.last > 0.35
+    int side = TF2VR_WeaponHand()
+    vector primary = side == 0 ? left : right
+    vector support = side == 0 ? right : left
+    float eye = p.EyePosition().z
+    string location = TG_Shoulder( primary, leftHip, rightHip, eye )
+    if ( reset )
+    {
+        tgHands.slot = -1
+        tgHands.held = ""
+        tgHands.pouch = ""
+        tgHands.equipped = false
+    }
+    else if ( draw > 0 && draw != tgHands.draw && draw == GetConVarInt( "tf2vr_gun_ack" ) )
+    {
+        tgHands.slot = GetConVarInt( "tf2vr_gun_slot" )
+        tgHands.held = TG_SlotLocation( tgHands.slot, location )
+        tgHands.equipped = held
+        tgHands.pouch = ""
+        if ( tgHands.held != "" )
+            TG_Play( "vr_slot_item_taken_" + tgHands.held, 1.0, 0.0, 0.0 )
+    }
+    else if ( world > 0 && world != tgHands.world && world == GetConVarInt( "tf2vr_gun_ack" ) )
+    {
+        tgHands.held = ""
+        tgHands.pouch = ""
+        tgHands.equipped = false
+        TG_Play( side == 0 ? "vr_item_grabbed_left" : "vr_item_grabbed_right", 1.0, 0.0, 0.0 )
+    }
+    else if ( tgHands.equipped && IsValid( w ) && !held )
+    {
+        bool touching = tgHands.slot == 0 ? location != "" : DistanceSqr( primary, tgHands.slot == 1 ? leftHip : rightHip ) < 150.0
+        if ( touching && tgHands.held != "" )
+            TG_Play( "vr_slot_item_stored_" + TG_SlotLocation( tgHands.slot, location ), 1.0, 0.0, 0.0 )
+        tgHands.held = ""
+        tgHands.equipped = false
+    }
+    if ( held && tgHands.held != "" )
+        tgHands.equipped = true
+    if ( !held || w != tgHands.weapon || empty != tgHands.empty || reset )
+        tgHands.pouch = ""
+    else
+    {
+        string pocket = TG_Shoulder( support, leftHip, rightHip, eye )
+        if ( pocket != "" && GetConVarInt( "tf2vr_reload_magazine_out" ) != 0 )
+        {
+            tgHands.pouch = pocket
+            tgHands.pouchTime = now
+        }
+        // Confirm by a clip increase on the SAME weapon. No pulse for
+        // ejection alone, an empty pouch, a hand passing by or a weapon swap.
+        if ( ammo > tgHands.ammo && tgHands.pouch != "" )
+        {
+            if ( now-tgHands.pouchTime < 2.5 )
+                TG_Play( "vr_ammo_pouch_taken_" + tgHands.pouch, 1.0, 0.0, 0.0 )
+            tgHands.pouch = ""
+        }
+    }
+    tgHands.owner = p
+    tgHands.weapon = w
+    tgHands.ammo = ammo
+    tgHands.empty = empty
+    tgHands.draw = draw
+    tgHands.world = world
+    tgHands.last = now
+}

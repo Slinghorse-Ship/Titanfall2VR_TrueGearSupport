@@ -2,7 +2,7 @@
 
 Each row is one Player message. Read the stages from left to right. For example, `0–55 ms · 70 · 0 1` means motors 0 and 1 vibrate at strength 70 for the first 55 milliseconds.
 
-Left and right are from the wearer’s perspective. Motors 0–19 are on the front and 100–119 on the back. The table shows full charge and a source directly ahead at mid-height. Distance, direction and charge can change the pattern. Enemy footsteps use the bottom row in game. Controller feedback is separate.
+Left and right are from the wearer’s perspective. Motors 0–19 are on the front and 100–119 on the back. The table shows full charge and a source directly ahead at mid-height. Distance, direction and charge can change the pattern. Enemy footsteps use the bottom row in game.
 
 | Effect | Log name | Time · strength · motors |
 | --- | --- | --- |
